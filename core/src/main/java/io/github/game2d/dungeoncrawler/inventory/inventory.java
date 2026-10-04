@@ -1,0 +1,28 @@
+package io.github.game2d.dungeoncrawler.inventory;
+
+
+import io.github.game2d.dungeoncrawler.items.Item;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class inventory {
+
+    private List<Item> items;
+
+    public inventory() {
+        items = new ArrayList<>();
+    }
+
+    public void addItem(Item item) {
+        items.add(item);
+    }
+
+    public void removeItem(Item item) {
+        items.remove(item);
+    }
+
+    public List<Item> getItems() {
+        return items;
+    }
+}
