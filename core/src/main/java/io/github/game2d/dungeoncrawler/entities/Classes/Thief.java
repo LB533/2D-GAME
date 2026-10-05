@@ -4,7 +4,7 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 
 public class Thief {
     public static void applyStats(Player player) {
-        player.PlayersetStats(
+        player.PlayersetStats("Thief",
             5, // max health
             2,  // attack
             3,  // defense
