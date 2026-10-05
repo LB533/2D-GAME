@@ -1,0 +1,132 @@
+package io.github.game2d.dungeoncrawler.entities;
+
+import io.github.game2d.dungeoncrawler.items.Potion;
+import io.github.game2d.dungeoncrawler.items.PotionType;
+
+public class Player {
+
+    private float x;
+    private float y;
+
+    private int health;
+    private int maxHealth;
+    private int attack;
+    private int defense;
+    private int initiative;
+    private int magick;
+    private String playerClass;
+    private float gold;
+
+
+    private float speed;
+
+    public Player(float x, float y) {
+        this.x = x;
+        this.y = y;
+        this.speed = 200f;
+    }
+
+    public void PlayersetStats(
+        int maxHealth,
+        int attack,
+        int defense,
+        int initiative,
+        int magick) {
+
+        this.maxHealth = maxHealth;
+        this.health = maxHealth;
+        this.attack = attack;
+        this.defense = defense;
+        this.initiative = initiative;
+        this.magick = magick;
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public int getAttack() {
+        return attack;
+    }
+
+    public int getDefense() {
+        return defense;
+    }
+
+    public int getInitiative() {
+        return initiative;
+    }
+
+    public int getMagick() {
+        return magick;
+    }
+
+    public String getPlayerClass(){
+        return playerClass;
+    }
+
+    public void setPlayerClass(String playerCLass){
+        this.playerClass = playerCLass;
+    }
+
+    public String getPotionName(Potion potion) {
+
+        if (playerClass.equals("Mage")) {
+            if (potion.getType() == PotionType.HEALING) {
+                return "Healing Potion";
+            }
+
+            if (potion.getType() == PotionType.POISON) {
+                return "Poison Potion";
+            }
+        }
+
+        if (playerClass.equals("Priest")) {
+            if (potion.getType() == PotionType.HEALING) {
+                return "Healing Potion";
+            }
+        }
+
+        if (playerClass.equals("Assassin")) {
+            if (potion.getType() == PotionType.POISON) {
+                return "Poison Potion";
+            }
+        }
+
+        return "Unknown Potion";
+    }
+
+    public String getPotionDescription(Potion potion) {
+
+        if (playerClass.equals("Mage")) {
+
+            if (potion.getType() == PotionType.HEALING) {
+                return "Restores health.";
+            }
+
+            if (potion.getType() == PotionType.POISON) {
+                return "Poisons people and monsters alike.";
+            }
+        }
+
+        if (playerClass.equals("Priest")) {
+
+            if (potion.getType() == PotionType.HEALING) {
+                return "Restores health.";
+            }
+        }
+
+        if (playerClass.equals("Assassin")) {
+
+            if (potion.getType() == PotionType.POISON) {
+                return "Deals damage.";
+            }
+        }
+
+        return "You don't know what this potion does.";
+    }
+}
