@@ -1,10 +1,10 @@
 package io.github.game2d.dungeoncrawler.items;
 
-public class Shield {
+public class Shield extends Item {
     private int defense;
 
     public Shield(String name, String description, int defense) {
-        super();
+        super(name, description);
         this.defense = defense;
     }
 

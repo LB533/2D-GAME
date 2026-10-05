@@ -4,7 +4,7 @@ public class Key extends Item {
     private boolean opening;
 
     public Key (String name, String description) {
-        super("Key", "Can open doors.");
+        super(name,description);
         this.opening = true;
     }
 

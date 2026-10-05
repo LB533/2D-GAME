@@ -6,7 +6,7 @@ import io.github.game2d.dungeoncrawler.items.PotionType;
 
 public class Assassin {
     public static void applyStats(Player player) {
-        player.PlayersetStats(
+        player.PlayersetStats("Assassin",
             5, // max health
             7,  // attack
             2,  // defense

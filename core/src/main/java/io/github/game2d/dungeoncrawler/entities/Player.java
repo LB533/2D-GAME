@@ -7,7 +7,7 @@ public class Player {
 
     private float x;
     private float y;
-
+    private String name;
     private int health;
     private int maxHealth;
     private int attack;
@@ -27,12 +27,14 @@ public class Player {
     }
 
     public void PlayersetStats(
+        String name,
         int maxHealth,
         int attack,
         int defense,
         int initiative,
         int magick) {
 
+        this.name = name;
         this.maxHealth = maxHealth;
         this.health = maxHealth;
         this.attack = attack;
@@ -40,6 +42,7 @@ public class Player {
         this.initiative = initiative;
         this.magick = magick;
     }
+    public String getName() { return name; }
 
     public int getHealth() {
         return health;
@@ -128,5 +131,13 @@ public class Player {
         }
 
         return "You don't know what this potion does.";
+    }
+
+    public void takeDamage(int amount) {
+        health = Math.max(0, health - amount);
+    }
+
+    public boolean isAlive() {
+        return health > 0;
     }
 }

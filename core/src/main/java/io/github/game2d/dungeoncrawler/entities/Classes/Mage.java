@@ -7,7 +7,7 @@ import io.github.game2d.dungeoncrawler.items.Potion;
 
 public class Mage {
     public static void applyStats(Player player) {
-        player.PlayersetStats(
+        player.PlayersetStats("Mage",
             6, // max health
             2,  // attack
             2,  // defense

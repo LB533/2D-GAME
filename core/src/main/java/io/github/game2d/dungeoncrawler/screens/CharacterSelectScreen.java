@@ -88,6 +88,7 @@ public class CharacterSelectScreen implements Screen {
                 selectedClass = "Mage";
                 Player player = new Player(100, 100);
                 Mage.applyStats(player);
+                Mage.applyPlayerClass(player);
                 game.setScreen(new GameScreen(game, player));
             }
         });
@@ -98,6 +99,7 @@ public class CharacterSelectScreen implements Screen {
                 selectedClass = "Thief";
                 Player player = new Player(100, 100);
                 Thief.applyStats(player);
+                Thief.applyPlayerClass(player);
                 game.setScreen(new GameScreen(game, player));
             }
         });
@@ -108,6 +110,7 @@ public class CharacterSelectScreen implements Screen {
                 selectedClass = "Priest";
                 Player player = new Player(100, 100);
                 Priest.applyStats(player);
+                Priest.applyPlayerClass(player);
                 game.setScreen(new GameScreen(game, player));
             }
         });
@@ -118,6 +121,7 @@ public class CharacterSelectScreen implements Screen {
                 selectedClass = "Assassin";
                 Player player = new Player(100, 100);
                 Assassin.applyStats(player);
+                Assassin.applyPlayerClass(player);
                 game.setScreen(new GameScreen(game, player));
             }
         });
