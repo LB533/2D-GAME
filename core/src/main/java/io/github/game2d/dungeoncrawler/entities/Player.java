@@ -3,7 +3,7 @@ package io.github.game2d.dungeoncrawler.entities;
 import io.github.game2d.dungeoncrawler.items.Potion;
 import io.github.game2d.dungeoncrawler.items.PotionType;
 
-public class Player {
+public class Player implements Combatant{
 
     private float x;
     private float y;
@@ -42,8 +42,12 @@ public class Player {
         this.initiative = initiative;
         this.magick = magick;
     }
-    public String getName() { return name; }
+    @Override
+    public String getName() {
+        return name;
+    }
 
+    @Override
     public int getHealth() {
         return health;
     }
@@ -52,17 +56,21 @@ public class Player {
         return maxHealth;
     }
 
+    @Override
     public int getAttack() {
         return attack;
     }
 
+    @Override
     public int getDefense() {
         return defense;
     }
 
+    @Override
     public int getInitiative() {
         return initiative;
     }
+
 
     public int getMagick() {
         return magick;
@@ -139,5 +147,13 @@ public class Player {
 
     public boolean isAlive() {
         return health > 0;
+    }
+
+    public void healDamage(int amount) {
+        if (!isAlive()) return;
+        health = Math.max(0, health + amount);
+        if (health > maxHealth){
+            health = maxHealth;
+        }
     }
 }
