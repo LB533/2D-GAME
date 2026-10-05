@@ -5,7 +5,7 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 public class Tank {
 
     public static void applyStats(Player player) {
-        player.PlayersetStats(
+        player.PlayersetStats("Tank",
             12, // max health
             5,  // attack
             6,  // defense
