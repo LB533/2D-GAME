@@ -1,6 +1,6 @@
 package io.github.game2d.dungeoncrawler.entities;
 
-public class Enemy {
+public class Enemy implements Combatant {
     private float x;
     private float y;
     private String name;
@@ -30,33 +30,35 @@ public class Enemy {
         this.initiative = initiative;
     }
 
+    @Override
+    public String getName(){
+        return name;
+    }
+    @Override
     public int getHealth() {
         return health;
     }
 
+    @Override
     public int getAttack() {
         return attack;
     }
 
+    @Override
     public int getDefense() {
         return defense;
     }
 
+    @Override
     public int getInitiative() {
         return initiative;
     }
 
-    public void takeDamage(int amount) {
-        health = Math.max(0, health - amount);
+    public void takeDamage(int damage) {
+        health = Math.max(0, health - damage);
     }
 
     public boolean isAlive() {
         return health > 0;
     }
-
-
-
-
-
-
 }
