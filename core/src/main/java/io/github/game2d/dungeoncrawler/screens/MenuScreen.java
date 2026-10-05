@@ -25,9 +25,10 @@ public class MenuScreen extends ScreenAdapter {
 
     private static final String TITLE = "DUNGEON CRAWLER";
     private static final String SUBTITLE = "A turn-based descent";
-    private static final String[] OPTIONS = {"Start Game", "Quit"};
+    private static final String[] OPTIONS = {"Start Game", "Quit", "Give Up"};
     private static final int START = 0;
     private static final int QUIT = 1;
+    private static final int GIVE_UP = 2;
 
     private static final Color GOLD = new Color(0.95f, 0.78f, 0.30f, 1f);
     private static final Color TEXT = new Color(0.70f, 0.70f, 0.76f, 1f);
@@ -135,6 +136,9 @@ public class MenuScreen extends ScreenAdapter {
                 dispose();                           // leaving for good: free resources
             } else if (choice == QUIT) {
                 Gdx.app.exit();
+            } else if (choice == GIVE_UP) {
+                game.setScreen(new GameOverScreen(game));
+                dispose();
             }
             return;                                  // do not draw after disposing
         }
