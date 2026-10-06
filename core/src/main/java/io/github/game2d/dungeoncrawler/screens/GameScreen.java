@@ -20,34 +20,28 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Player;
 
-/**
- * Walks the hero around a Tiled map (.tmx).
- *
- * Map requirements (names are case sensitive):
- *   - a tile layer called "walls": any tile on it blocks movement
- *   - (optional) an object layer called "events": rectangles with a custom property "type"
- */
+
 public class GameScreen implements Screen {
 
-    private static final String MAP_FILE = "maps/Map.tmx";   // inside assets/
-    private static final float VIEW_W = 640f;                     // what the camera sees, in pixels
+    private static final String MAP_FILE = "maps/Map.tmx";
+    private static final float VIEW_W = 640f;
     private static final float VIEW_H = 360f;
-    private static final float SPEED = 10000f;                      // pixels per second
+    private static final float SPEED = 10000f;
 
     private final Main game;
     private final Player player;
 
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer mapRenderer;
-    private final TiledMapTileLayer walls;      // may be null if the map has no "walls" layer
-    private final MapLayer events;              // may be null
+    private final TiledMapTileLayer walls;
+    private final MapLayer events;
     private final OrthographicCamera camera;
     private final FitViewport viewport;
     private final ShapeRenderer shapeRenderer;
 
-    private final float mapWidth;               // in pixels
+    private final float mapWidth;
     private final float mapHeight;
-    private final float size;                   // the hero's square, slightly smaller than a tile
+    private final float size;
 
     private float posX;
     private float posY;
@@ -75,7 +69,7 @@ public class GameScreen implements Screen {
         viewport = new FitViewport(VIEW_W, VIEW_H, camera);
         shapeRenderer = new ShapeRenderer();
 
-        // Start in the middle of the first tile for now. Later: read a "spawn" object from the map.
+
         posX = tileW * 1.1f;
         posY = tileH * 1.1f;
     }
@@ -90,7 +84,7 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP)    || Gdx.input.isKeyJustPressed(Input.Keys.W)) dy += 1;
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)  || Gdx.input.isKeyJustPressed(Input.Keys.S)) dy -= 1;
 
-        // Move one axis at a time so the hero slides along walls instead of sticking.
+
         float newX = MathUtils.clamp(posX + dx * SPEED * delta, 0, mapWidth - size);
         if (!isBlocked(newX, posY)) posX = newX;
 
@@ -99,14 +93,14 @@ public class GameScreen implements Screen {
 
         checkEvents();
 
-        // Camera follows the hero but never shows outside the map.
+
         float camX = MathUtils.clamp(posX + size / 2, VIEW_W / 2, Math.max(VIEW_W / 2, mapWidth - VIEW_W / 2));
         float camY = MathUtils.clamp(posY + size / 2, VIEW_H / 2, Math.max(VIEW_H / 2, mapHeight - VIEW_H / 2));
         camera.position.set(camX, camY, 0);
         camera.update();
     }
 
-    /** True if any of the hero's four corners would be inside a wall tile. */
+
     private boolean isBlocked(float x, float y) {
         if (walls == null) return false;
         return isWall(x, y)
@@ -121,7 +115,7 @@ public class GameScreen implements Screen {
         return walls.getCell(tx, ty) != null;
     }
 
-    /** Looks for an "events" rectangle under the hero and reacts to its "type" property. */
+
     private void checkEvents() {
         if (events == null) return;
         Rectangle hero = new Rectangle(posX, posY, size, size);
@@ -143,7 +137,7 @@ public class GameScreen implements Screen {
                 // and call game.setScreen(new BattleScreen(game, this, player, enemies, skills));
             }
         }
-        lastEvent = touching;       // null when the hero leaves, so it can fire again later
+        lastEvent = touching;
     }
 
     // ---------- screen lifecycle ----------
@@ -158,7 +152,7 @@ public class GameScreen implements Screen {
         mapRenderer.setView(camera);
         mapRenderer.render();
 
-        shapeRenderer.setProjectionMatrix(camera.combined);   // same camera as the map
+        shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(1, 1, 1, 1);
         shapeRenderer.rect(posX, posY, size, size);
@@ -172,7 +166,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        Gdx.input.setInputProcessor(null);   // we poll keys; drops the old screen's Stage
+        Gdx.input.setInputProcessor(null);
     }
 
     @Override
