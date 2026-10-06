@@ -2,6 +2,10 @@ package io.github.game2d.dungeoncrawler.entities;
 
 import io.github.game2d.dungeoncrawler.items.Potion;
 import io.github.game2d.dungeoncrawler.items.PotionType;
+import io.github.game2d.dungeoncrawler.skills.skill;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Player implements Combatant{
 
@@ -10,11 +14,13 @@ public class Player implements Combatant{
     private String name;
     private int health;
     private int maxHealth;
+    private int maxMagick;
     private int attack;
     private int defense;
     private int initiative;
     private int magick;
     private String playerClass;
+    private List<skill> skills = new ArrayList<>();;
     private float gold;
 
 
@@ -29,18 +35,20 @@ public class Player implements Combatant{
     public void PlayersetStats(
         String name,
         int maxHealth,
+        int maxMagick,
         int attack,
         int defense,
-        int initiative,
-        int magick) {
+        int initiative
+        ) {
 
         this.name = name;
         this.maxHealth = maxHealth;
+        this.maxMagick = maxMagick;
         this.health = maxHealth;
         this.attack = attack;
         this.defense = defense;
         this.initiative = initiative;
-        this.magick = magick;
+        this.magick = maxMagick;
     }
     @Override
     public String getName() {
@@ -76,9 +84,17 @@ public class Player implements Combatant{
         return magick;
     }
 
+    public int getMaxMagick() { return maxMagick; }
+
     public String getPlayerClass(){
         return playerClass;
     }
+
+    public List<skill> getSkills() {
+        return skills;
+    }
+
+    public void addSkill(skill ability) { skills.add(ability); }
 
     public void setPlayerClass(String playerCLass){
         this.playerClass = playerCLass;
@@ -144,6 +160,8 @@ public class Player implements Combatant{
     public void takeDamage(int amount) {
         health = Math.max(0, health - amount);
     }
+
+    public void spendMagick(int cost) { magick = (magick - cost); }
 
     public boolean isAlive() {
         return health > 0;

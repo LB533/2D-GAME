@@ -5,16 +5,13 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 public class Thief {
     public static void applyStats(Player player) {
         player.PlayersetStats("Thief",
-            5, // max health
-            2,  // attack
-            3,  // defense
-            8,   // initiative
-            9    // magick
+            5, 9, 2, 3, 8
         );
     }
 
     public static void applyPlayerClass(Player player) {
         player.setPlayerClass("Thief");
     }
+
 
 }
