@@ -41,7 +41,6 @@ public class Battle {
 
 
 
-    /** Called when the player picks a target. Returns the damage, or 0 if not allowed. */
     public int playerAttack(Enemy target) {
         if (isOver() || !playerTurn || !target.isAlive()) return 0;
 
@@ -55,6 +54,7 @@ public class Battle {
 
     public int playerSkill(skill ability, Combatant target) {
         if (isOver() || !playerTurn) return 0;
+        if (player.getMagick() < ability.getCost()) return 0;
 
         int amount = ability.getAmount();
 
@@ -66,6 +66,7 @@ public class Battle {
 
             case ENEMY:
                 if (target == null || !enemies.contains(target) || !target.isAlive()) return 0;
+                if (player.getMagick() < ability.getCost()) return 0;
                 target.takeDamage(amount);
                 log.add("You hit an enemy with " + ability.getName() + " for " + amount);
                 break;
@@ -82,14 +83,14 @@ public class Battle {
             default:
                 return 0;   // ALLY (and anything else) isn't supported yet
         }
-
+        player.spendMagick(ability.getCost());
         playerTurn = false;
         return amount;
     }
 
 
 
-    /** Called after the player's turn: every living enemy attacks the player. */
+
     public void enemyPhase() {
         if (isOver() || playerTurn) return;
 

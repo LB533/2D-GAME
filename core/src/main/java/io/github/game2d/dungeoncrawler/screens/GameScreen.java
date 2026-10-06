@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 
 import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Player;
+import io.github.game2d.dungeoncrawler.events.All_Battles;
 
 
 public class GameScreen implements Screen {
@@ -45,7 +46,7 @@ public class GameScreen implements Screen {
 
     private float posX;
     private float posY;
-    private RectangleMapObject lastEvent;       // so an event only fires once per visit
+    private RectangleMapObject lastEvent;
 
     public GameScreen(Main game, Player player) {
         this.game = game;
@@ -74,7 +75,6 @@ public class GameScreen implements Screen {
         posY = tileH * 1.1f;
     }
 
-    // ---------- update ----------
 
     private void update(float delta) {
         float dx = 0;
@@ -83,6 +83,11 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1;
         if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
+            game.setScreen(new FightScreen(game, this, player,
+                All_Battles.get("goblin_ambush").createEnemies(),
+                player.getSkills(), null));
+        }
 
 
         float newX = MathUtils.clamp(posX + dx * SPEED * delta, 0, mapWidth - size);
@@ -140,7 +145,6 @@ public class GameScreen implements Screen {
         lastEvent = touching;
     }
 
-    // ---------- screen lifecycle ----------
 
     @Override
     public void render(float delta) {
