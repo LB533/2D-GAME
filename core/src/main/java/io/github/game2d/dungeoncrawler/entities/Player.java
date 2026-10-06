@@ -23,13 +23,11 @@ public class Player implements Combatant{
     private List<skill> skills = new ArrayList<>();;
     private float gold;
 
-
-    private float speed;
+    
 
     public Player(float x, float y) {
         this.x = x;
         this.y = y;
-        this.speed = 200f;
     }
 
     public void PlayersetStats(
