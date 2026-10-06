@@ -23,10 +23,10 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 
 public class GameScreen implements Screen {
 
-    private static final String MAP_FILE = "maps/Map.tmx";
+    private static final String MAP_FILE = "maps/map.tmx";
     private static final float VIEW_W = 640f;
     private static final float VIEW_H = 360f;
-    private static final float SPEED = 10000f;
+    private static final float SPEED = 120f;
 
     private final Main game;
     private final Player player;
@@ -79,10 +79,10 @@ public class GameScreen implements Screen {
     private void update(float delta) {
         float dx = 0;
         float dy = 0;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT) || Gdx.input.isKeyJustPressed(Input.Keys.D)) dx += 1;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)  || Gdx.input.isKeyJustPressed(Input.Keys.A)) dx -= 1;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.UP)    || Gdx.input.isKeyJustPressed(Input.Keys.W)) dy += 1;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)  || Gdx.input.isKeyJustPressed(Input.Keys.S)) dy -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
 
 
         float newX = MathUtils.clamp(posX + dx * SPEED * delta, 0, mapWidth - size);
