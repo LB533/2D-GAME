@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="1">
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="21" nextobjectid="33">
+ <editorsettings>
+  <export target="../../../../../Musique/test_battle6" format="tmx"/>
+ </editorsettings>
  <tileset firstgid="1" source="../../../../../snap/tiled/4924/dungeon_couloirs_preview.tsx"/>
  <tileset firstgid="1537" source="../../../../../snap/tiled/4924/dungeon_tileset.tsx"/>
  <tileset firstgid="1555" source="../../../../../snap/tiled/4924/dungeon_tileset(1).tsx"/>
  <tileset firstgid="1585" source="dungeon_tileset(4).tsx"/>
+ <objectgroup id="20" name="events">
+  <object id="30" name="battle goblin_ambush" x="188" y="130" width="64" height="64">
+   <properties>
+    <property name="battle" value="goblin_ambush"/>
+    <property name="type" value="battle"/>
+   </properties>
+  </object>
+  <object id="31" name="battle demon_boss" x="686" y="216" width="64" height="64">
+   <properties>
+    <property name="battle" value="demon_boss"/>
+    <property name="type" value="battle"/>
+   </properties>
+  </object>
+  <object id="32" name="battle crypt_guards" x="382" y="418" width="64" height="64">
+   <properties>
+    <property name="battle" value="crypt_guards"/>
+    <property name="type" value="battle"/>
+   </properties>
+  </object>
+ </objectgroup>
  <layer id="6" name="Calque de Tuiles 1" width="30" height="20">
   <data encoding="csv">
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,

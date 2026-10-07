@@ -1,10 +1,13 @@
-package io.github.game2d.dungeoncrawler.screens;
+
+    package io.github.game2d.dungeoncrawler.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
@@ -20,7 +23,6 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.events.All_Battles;
-
 
 public class GameScreen implements Screen {
 
@@ -48,12 +50,21 @@ public class GameScreen implements Screen {
     private float posY;
     private RectangleMapObject lastEvent;
 
+    private final SpriteBatch batch;
+    private final Texture assassinIdle;
+    private final Texture[] assassinWalk;
+
+    private int animationFrame = 0;
+    private float animationTimer = 0;
+
+    private static final float ANIMATION_SPEED = 0.1f;
+
     public GameScreen(Main game, Player player) {
         this.game = game;
         this.player = player;
 
         map = new TmxMapLoader().load(MAP_FILE);
-        mapRenderer = new OrthogonalTiledMapRenderer(map);   // 1 world unit = 1 pixel
+        mapRenderer = new OrthogonalTiledMapRenderer(map);
 
         walls = (TiledMapTileLayer) map.getLayers().get("walls");
         events = map.getLayers().get("events");
@@ -62,52 +73,107 @@ public class GameScreen implements Screen {
         int tilesY = map.getProperties().get("height", Integer.class);
         int tileW = map.getProperties().get("tilewidth", Integer.class);
         int tileH = map.getProperties().get("tileheight", Integer.class);
+
         mapWidth = tilesX * tileW;
         mapHeight = tilesY * tileH;
-        size = tileW * 0.8f;
+        size = tileW * 2.0f;
 
         camera = new OrthographicCamera();
         viewport = new FitViewport(VIEW_W, VIEW_H, camera);
         shapeRenderer = new ShapeRenderer();
 
+        batch = new SpriteBatch();
+
+        assassinIdle = new Texture("sprites/assassin/01_face_1.png");
+
+        assassinWalk = new Texture[] {
+            new Texture("sprites/assassin/09_marche_face_1.png"),
+            new Texture("sprites/assassin/10_marche_face_2.png"),
+            new Texture("sprites/assassin/11_marche_face_3.png"),
+            new Texture("sprites/assassin/12_marche_face_4.png"),
+            new Texture("sprites/assassin/13_marche_face_5.png"),
+            new Texture("sprites/assassin/14_marche_face_6.png")
+        };
 
         posX = tileW * 1.1f;
         posY = tileH * 1.1f;
     }
 
-
     private void update(float delta) {
         float dx = 0;
         float dy = 0;
+
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
-            game.setScreen(new FightScreen(game, this, player,
-                All_Battles.get("goblin_ambush").createEnemies(),
-                player.getSkills(), null));
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
+
+        boolean moving = dx != 0 || dy != 0;
+
+        if (moving) {
+            animationTimer += delta;
+
+            if (animationTimer >= ANIMATION_SPEED) {
+                animationTimer = 0;
+                animationFrame++;
+
+                if (animationFrame >= assassinWalk.length) {
+                    animationFrame = 0;
+                }
+            }
+        } else {
+            animationFrame = 0;
+            animationTimer = 0;
         }
 
+        if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
+            game.setScreen(new FightScreen(
+                game,
+                this,
+                player,
+                All_Battles.get("goblin_ambush").createEnemies(),
+                player.getSkills(),
+                null
+            ));
+        }
 
-        float newX = MathUtils.clamp(posX + dx * SPEED * delta, 0, mapWidth - size);
+        float newX = MathUtils.clamp(
+            posX + dx * SPEED * delta,
+            0,
+            mapWidth - size
+        );
+
         if (!isBlocked(newX, posY)) posX = newX;
 
-        float newY = MathUtils.clamp(posY + dy * SPEED * delta, 0, mapHeight - size);
+        float newY = MathUtils.clamp(
+            posY + dy * SPEED * delta,
+            0,
+            mapHeight - size
+        );
+
         if (!isBlocked(posX, newY)) posY = newY;
 
         checkEvents();
 
+        float camX = MathUtils.clamp(
+            posX + size / 2,
+            VIEW_W / 2,
+            Math.max(VIEW_W / 2, mapWidth - VIEW_W / 2)
+        );
 
-        float camX = MathUtils.clamp(posX + size / 2, VIEW_W / 2, Math.max(VIEW_W / 2, mapWidth - VIEW_W / 2));
-        float camY = MathUtils.clamp(posY + size / 2, VIEW_H / 2, Math.max(VIEW_H / 2, mapHeight - VIEW_H / 2));
+        float camY = MathUtils.clamp(
+            posY + size / 2,
+            VIEW_H / 2,
+            Math.max(VIEW_H / 2, mapHeight - VIEW_H / 2)
+        );
+
         camera.position.set(camX, camY, 0);
         camera.update();
     }
 
-
     private boolean isBlocked(float x, float y) {
         if (walls == null) return false;
+
         return isWall(x, y)
             || isWall(x + size, y)
             || isWall(x, y + size)
@@ -117,12 +183,13 @@ public class GameScreen implements Screen {
     private boolean isWall(float worldX, float worldY) {
         int tx = (int) (worldX / walls.getTileWidth());
         int ty = (int) (worldY / walls.getTileHeight());
+
         return walls.getCell(tx, ty) != null;
     }
 
-
     private void checkEvents() {
         if (events == null) return;
+
         Rectangle hero = new Rectangle(posX, posY, size, size);
         RectangleMapObject touching = null;
 
@@ -137,14 +204,13 @@ public class GameScreen implements Screen {
         if (touching != null && touching != lastEvent) {
             String type = touching.getProperties().get("type", "", String.class);
             Gdx.app.log("event", "entered event of type: " + type);
+
             if ("battle".equals(type)) {
-                // Here: build the enemies from touching.getProperties().get("enemy", ...)
-                // and call game.setScreen(new BattleScreen(game, this, player, enemies, skills));
             }
         }
+
         lastEvent = touching;
     }
-
 
     @Override
     public void render(float delta) {
@@ -156,11 +222,39 @@ public class GameScreen implements Screen {
         mapRenderer.setView(camera);
         mapRenderer.render();
 
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(1, 1, 1, 1);
-        shapeRenderer.rect(posX, posY, size, size);
-        shapeRenderer.end();
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+
+        if (isMoving()) {
+            batch.draw(
+                assassinWalk[animationFrame],
+                posX,
+                posY,
+                size,
+                size
+            );
+        } else {
+            batch.draw(
+                assassinIdle,
+                posX,
+                posY,
+                size,
+                size
+            );
+        }
+
+        batch.end();
+    }
+
+    private boolean isMoving() {
+        return Gdx.input.isKeyPressed(Input.Keys.RIGHT)
+            || Gdx.input.isKeyPressed(Input.Keys.LEFT)
+            || Gdx.input.isKeyPressed(Input.Keys.UP)
+            || Gdx.input.isKeyPressed(Input.Keys.DOWN)
+            || Gdx.input.isKeyPressed(Input.Keys.D)
+            || Gdx.input.isKeyPressed(Input.Keys.A)
+            || Gdx.input.isKeyPressed(Input.Keys.W)
+            || Gdx.input.isKeyPressed(Input.Keys.S);
     }
 
     @Override
@@ -187,6 +281,13 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        batch.dispose();
+        assassinIdle.dispose();
+
+        for (Texture texture : assassinWalk) {
+            texture.dispose();
+        }
+
         shapeRenderer.dispose();
         mapRenderer.dispose();
         map.dispose();
