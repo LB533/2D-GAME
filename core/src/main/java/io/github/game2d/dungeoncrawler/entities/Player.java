@@ -21,9 +21,9 @@ public class Player implements Combatant{
     private int magick;
     private String playerClass;
     private List<skill> skills = new ArrayList<>();;
-    private float gold;
+    private int gold;
 
-    
+
 
     public Player(float x, float y) {
         this.x = x;
@@ -160,6 +160,8 @@ public class Player implements Combatant{
     }
 
     public void spendMagick(int cost) { magick = (magick - cost); }
+
+    public void addGold(int amount) { gold = (gold + amount) ; }
 
     public boolean isAlive() {
         return health > 0;

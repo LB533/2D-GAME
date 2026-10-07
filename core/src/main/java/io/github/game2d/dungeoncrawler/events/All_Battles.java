@@ -40,10 +40,10 @@ public final class All_Battles {
     }
 
     private static void register(BattleDefinition definition) {
-        if (ALL.containsKey(definition.getId())) {
-            throw new IllegalStateException("Duplicate battle id: " + definition.getId());
+        if (ALL.containsKey(definition.getbattleId())) {
+            throw new IllegalStateException("Duplicate battle id: " + definition.getbattleId());
         }
-        ALL.put(definition.getId(), definition);
+        ALL.put(definition.getbattleId(), definition);
     }
 
 
