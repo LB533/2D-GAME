@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.events.All_Battles;
+import io.github.game2d.dungeoncrawler.events.BattleDefinition;
 
 
 public class GameScreen implements Screen {
@@ -71,8 +72,8 @@ public class GameScreen implements Screen {
         shapeRenderer = new ShapeRenderer();
 
 
-        posX = tileW * 1.1f;
-        posY = tileH * 1.1f;
+        posX = tileW * 2f;
+        posY = mapHeight - tileH * 3.9f;
     }
 
 
@@ -84,9 +85,14 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
         if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
+            final BattleDefinition def = All_Battles.get("goblin_ambush");
             game.setScreen(new FightScreen(game, this, player,
-                All_Battles.get("goblin_ambush").createEnemies(),
-                player.getSkills(), null));
+                def.createEnemies(),
+                player.getSkills(),
+                def.getGoldReward(),
+                new Runnable() {
+                    @Override public void run() { player.addGold(def.getGoldReward()); }
+                }));
         }
 
 
@@ -138,10 +144,18 @@ public class GameScreen implements Screen {
             String type = touching.getProperties().get("type", "", String.class);
             Gdx.app.log("event", "entered event of type: " + type);
             if ("battle".equals(type)) {
+                String battleId = touching.getProperties().get("battle", "", String.class);
+                final BattleDefinition def = All_Battles.get(battleId);
+                game.setScreen(new FightScreen(game, this, player, def.createEnemies(),
+                    player.getSkills(), def.getGoldReward(),
+                    new Runnable() {
+                        @Override public void run() { player.addGold(def.getGoldReward()); }
+                    }));
                 // Here: build the enemies from touching.getProperties().get("enemy", ...)
                 // and call game.setScreen(new BattleScreen(game, this, player, enemies, skills));
             }
         }
+
         lastEvent = touching;
     }
 
