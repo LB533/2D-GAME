@@ -163,6 +163,8 @@ public class Player implements Combatant{
 
     public void addGold(int amount) { gold = (gold + amount) ; }
 
+    public int getGold() { return gold ;}
+
     public boolean isAlive() {
         return health > 0;
     }
