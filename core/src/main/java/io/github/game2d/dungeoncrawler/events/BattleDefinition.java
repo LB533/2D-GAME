@@ -9,12 +9,12 @@ import java.util.List;
 
 
 public class BattleDefinition {
-    private final String id;
+    private final String battleId;
     private final List<EnemyMaker> makers;
     private final int goldReward;
 
-    public BattleDefinition(String id, int goldReward, EnemyMaker... makers) {
-        this.id = id;
+    public BattleDefinition(String battleId, int goldReward, EnemyMaker... makers) {
+        this.battleId = battleId;
         this.goldReward = goldReward;
         this.makers = Collections.unmodifiableList(Arrays.asList(makers));
     }
@@ -28,7 +28,7 @@ public class BattleDefinition {
         return enemies;
     }
 
-    public String getId() { return id; }
+    public String getbattleId() { return battleId; }
     public int getGoldReward() { return goldReward; }
 
 }

@@ -18,7 +18,9 @@ import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Combatant;
 import io.github.game2d.dungeoncrawler.entities.Enemy;
 import io.github.game2d.dungeoncrawler.entities.Player;
+import io.github.game2d.dungeoncrawler.events.All_Battles;
 import io.github.game2d.dungeoncrawler.events.Battle;
+import io.github.game2d.dungeoncrawler.events.BattleDefinition;
 import io.github.game2d.dungeoncrawler.skills.skill;
 import io.github.game2d.dungeoncrawler.skills.skillType;
 
@@ -72,6 +74,7 @@ public class FightScreen extends ScreenAdapter {
     private final Player player;
     private final List<Enemy> enemies;
     private final List<skill> skills;
+    private final int gold_reward;
     private final Runnable onWin;          // e.g. give gold; may be null
     private final Battle battle;
 
@@ -106,12 +109,13 @@ public class FightScreen extends ScreenAdapter {
     private boolean leaving;
 
     public FightScreen(Main game, Screen previous, Player player,
-                       List<Enemy> enemies, List<skill> skills, Runnable onWin) {
+                       List<Enemy> enemies, List<skill> skills, int goldReward, Runnable onWin) {
         this.game = game;
         this.previous = previous;
         this.player = player;
         this.enemies = enemies;
         this.skills = skills == null ? new ArrayList<skill>() : skills;
+        this.gold_reward = goldReward;
         this.onWin = onWin;
         this.battle = new Battle(player, enemies);
 
@@ -379,7 +383,8 @@ public class FightScreen extends ScreenAdapter {
     private void startEnding() {
         state = State.ENDING;
         timer = END_TIME;
-        message = battle.playerWon() ? "Victory!" : "You were defeated...";
+        final BattleDefinition def = All_Battles.get("goblin_ambush");
+        message = battle.playerWon() ? "Victory! You won " + def.getGoldReward() + " gold." : "You were defeated...";
     }
 
 
