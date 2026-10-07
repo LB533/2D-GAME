@@ -5,6 +5,8 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
@@ -43,6 +45,11 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final FitViewport viewport;
     private final ShapeRenderer shapeRenderer;
+    private Texture TankTexture = new Texture(Gdx.files.internal("sprites/tank_still.png"));
+    private Texture MageTexture = new Texture(Gdx.files.internal("sprites/mage_still.png"));
+    private Texture AssassinTexture = new Texture(Gdx.files.internal("sprites/assassin_still.png"));
+    private Texture ThiefTexture = new Texture(Gdx.files.internal("sprites/thief_still.png"));
+    private SpriteBatch batch;
 
     private final float mapWidth;
     private final float mapHeight;
@@ -85,9 +92,9 @@ public class GameScreen implements Screen {
         float dx = 0;
         float dy = 0;
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
         if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
             final BattleDefinition def = All_Battles.get("goblin_ambush");
             game.setScreen(new FightScreen(game, this, player,
@@ -95,10 +102,14 @@ public class GameScreen implements Screen {
                 player.getSkills(),
                 def.getGoldReward(),
                 new Runnable() {
-                    @Override public void run() { player.addGold(def.getGoldReward()); }
+                    @Override
+                    public void run() {
+                        player.addGold(def.getGoldReward());
+                    }
                 }));
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
+            ;
             game.setScreen(new InventoryScreen(game, this, player));
         }
 
@@ -158,8 +169,11 @@ public class GameScreen implements Screen {
                 game.setScreen(new FightScreen(game, this, player, def.createEnemies(),
                     player.getSkills(), def.getGoldReward(),
                     new Runnable() {
-                        @Override public void run() { player.addGold(def.getGoldReward());
-                            triggeredEvents.add(battleEvent);}
+                        @Override
+                        public void run() {
+                            player.addGold(def.getGoldReward());
+                            triggeredEvents.add(battleEvent);
+                        }
                     }));
                 // Here: build the enemies from touching.getProperties().get("enemy", ...)
                 // and call game.setScreen(new BattleScreen(game, this, player, enemies, skills));
@@ -180,12 +194,34 @@ public class GameScreen implements Screen {
         mapRenderer.setView(camera);
         mapRenderer.render();
 
+        String playerClass = player.getPlayerClass();
+
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+
+        if ("Tank".equals(playerClass)) {
+            batch.draw(TankTexture, posX, posY, 32, 40);
+        } else if ("Assassin".equals(playerClass)) {
+            batch.draw(AssassinTexture, posX, posY, 32, 40);
+        } else if ("Mage".equals(playerClass)) {
+            batch.draw(MageTexture, posX, posY, 32, 40);
+        } else if ("Thief".equals(playerClass)) {
+            batch.draw(ThiefTexture, posX, posY, 32, 40);
+        } else {
+        batch.end();
+
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(1, 1, 1, 1);
         shapeRenderer.rect(posX, posY, size, size);
         shapeRenderer.end();
+
+        return;
     }
+    batch.end();
+}
+
+
 
     @Override
     public void resize(int width, int height) {
@@ -194,6 +230,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
+        batch = new SpriteBatch();
         Gdx.input.setInputProcessor(null);
     }
 
