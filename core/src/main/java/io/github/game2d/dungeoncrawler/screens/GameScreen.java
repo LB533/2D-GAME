@@ -22,10 +22,13 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.events.All_Battles;
 import io.github.game2d.dungeoncrawler.events.BattleDefinition;
 
+import java.util.HashSet;
+import java.util.Set;
+
 
 public class GameScreen implements Screen {
 
-    private static final String MAP_FILE = "maps/map.tmx";
+    private static final String MAP_FILE = "maps/test_battle8.tmx";
     private static final float VIEW_W = 640f;
     private static final float VIEW_H = 360f;
     private static final float SPEED = 120f;
@@ -48,6 +51,7 @@ public class GameScreen implements Screen {
     private float posX;
     private float posY;
     private RectangleMapObject lastEvent;
+    private final Set<RectangleMapObject> triggeredEvents = new HashSet<>();
 
     public GameScreen(Main game, Player player) {
         this.game = game;
@@ -93,6 +97,9 @@ public class GameScreen implements Screen {
                 new Runnable() {
                     @Override public void run() { player.addGold(def.getGoldReward()); }
                 }));
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {;
+            game.setScreen(new InventoryScreen(game, this, player));
         }
 
 
@@ -140,7 +147,9 @@ public class GameScreen implements Screen {
             }
         }
 
-        if (touching != null && touching != lastEvent) {
+        final RectangleMapObject battleEvent = touching;
+
+        if (touching != null && !triggeredEvents.contains(touching) && touching != lastEvent) {
             String type = touching.getProperties().get("type", "", String.class);
             Gdx.app.log("event", "entered event of type: " + type);
             if ("battle".equals(type)) {
@@ -149,7 +158,8 @@ public class GameScreen implements Screen {
                 game.setScreen(new FightScreen(game, this, player, def.createEnemies(),
                     player.getSkills(), def.getGoldReward(),
                     new Runnable() {
-                        @Override public void run() { player.addGold(def.getGoldReward()); }
+                        @Override public void run() { player.addGold(def.getGoldReward());
+                            triggeredEvents.add(battleEvent);}
                     }));
                 // Here: build the enemies from touching.getProperties().get("enemy", ...)
                 // and call game.setScreen(new BattleScreen(game, this, player, enemies, skills));
