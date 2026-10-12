@@ -1,6 +1,6 @@
 package io.github.game2d.dungeoncrawler.items;
 
-/** Every item in the game, defined once. Classes, shops and chests pick from here. */
+
 public class all_Items {
 
     // ---------- weapons (damage) ----------
