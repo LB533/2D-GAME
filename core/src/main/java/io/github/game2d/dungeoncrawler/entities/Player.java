@@ -1,5 +1,6 @@
 package io.github.game2d.dungeoncrawler.entities;
 
+import io.github.game2d.dungeoncrawler.items.Item;
 import io.github.game2d.dungeoncrawler.items.Potion;
 import io.github.game2d.dungeoncrawler.items.PotionType;
 import io.github.game2d.dungeoncrawler.skills.skill;
@@ -21,6 +22,7 @@ public class Player implements Combatant{
     private int magick;
     private String playerClass;
     private List<skill> skills = new ArrayList<>();;
+    private List<Item> items = new ArrayList<>();
     private int gold;
 
 
@@ -92,7 +94,15 @@ public class Player implements Combatant{
         return skills;
     }
 
+    public List<Item> getItems() {
+        return items;
+    }
+
     public void addSkill(skill ability) { skills.add(ability); }
+
+    public void addItem(Item item ) {items.add(item);}
+
+    public void removeItem(Item item) {items.remove(item);}
 
     public void setPlayerClass(String playerCLass){
         this.playerClass = playerCLass;
