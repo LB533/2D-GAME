@@ -137,8 +137,6 @@ public class GameScreen implements Screen {
         float newY = MathUtils.clamp(posY + dy * SPEED * delta, 0, mapHeight - size);
         if (!isBlocked(posX, newY)) posY = newY;
 
-        checkEvents();
-
 
         float camX = MathUtils.clamp(posX + size / 2, VIEW_W / 2, Math.max(VIEW_W / 2, mapWidth - VIEW_W / 2));
         float camY = MathUtils.clamp(posY + size / 2, VIEW_H / 2, Math.max(VIEW_H / 2, mapHeight - VIEW_H / 2));
@@ -264,7 +262,8 @@ public class GameScreen implements Screen {
 
         return;
     }
-    batch.end();
+        batch.end();
+        checkEvents();
 }
 
 
@@ -294,6 +293,11 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        TankTexture.dispose();
+        MageTexture.dispose();
+        AssassinTexture.dispose();
+        ThiefTexture.dispose();
+        PriestTexture.dispose();
         shapeRenderer.dispose();
         mapRenderer.dispose();
         batch.dispose();

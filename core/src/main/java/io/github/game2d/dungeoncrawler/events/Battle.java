@@ -82,7 +82,7 @@ public class Battle {
                 break;
 
             default:
-                return 0;   // ALLY (and anything else) isn't supported yet
+                return 0;
         }
         player.spendMagick(ability.getCost());
         endPlayerTurn();
@@ -101,7 +101,7 @@ public class Battle {
         if (isOver() || playerTurn) return 0;
 
         skipDeadEnemies();
-        if (nextEnemy >= enemies.size()) {          
+        if (nextEnemy >= enemies.size()) {
             endEnemyPhase();
             return 0;
         }
@@ -140,7 +140,7 @@ public class Battle {
     public boolean playerWon() { return player.isAlive() && !anyEnemyAlive(); }
     public List<String> getLog() { return log; }
 
-    /** Index (in the enemy list) of the enemy that attacked most recently, or -1. */
+
     public int getLastActor() { return lastActor; }
 
     private boolean anyEnemyAlive() {
