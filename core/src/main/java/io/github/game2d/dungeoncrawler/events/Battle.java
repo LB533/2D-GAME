@@ -4,14 +4,12 @@ import io.github.game2d.dungeoncrawler.entities.Combatant;
 import io.github.game2d.dungeoncrawler.entities.Enemy;
 import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.skills.skill;
-import io.github.game2d.dungeoncrawler.skills.skillType;
+
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.game2d.dungeoncrawler.skills.skillType.SELF;
-import static io.github.game2d.dungeoncrawler.skills.skillType.ENEMY;
-import static io.github.game2d.dungeoncrawler.skills.skillType.ALL_ENEMY;
+
 
 
 public class Battle {
@@ -20,6 +18,9 @@ public class Battle {
     private final List<Enemy> enemies;
     private final List<String> log = new ArrayList<>();
     private boolean playerTurn;
+
+    private int nextEnemy = 0;      // index of the next enemy to act in the current enemy phase
+    private int lastActor = -1;     // index of the enemy that acted most recently
 
     public Battle(Player player, List<Enemy> enemies) {
         this.player = player;
@@ -48,7 +49,7 @@ public class Battle {
         target.takeDamage(damage);
         log.add("You hit an enemy for " + damage + (target.isAlive() ? "" : " - defeated!"));
 
-        playerTurn = false;
+        endPlayerTurn();
         return damage;
     }
 
@@ -84,22 +85,52 @@ public class Battle {
                 return 0;   // ALLY (and anything else) isn't supported yet
         }
         player.spendMagick(ability.getCost());
-        playerTurn = false;
+        endPlayerTurn();
         return amount;
     }
 
 
+    private void endPlayerTurn() {
+        playerTurn = false;
+        nextEnemy = 0;
+    }
+
+
+
+    public int enemyAct() {
+        if (isOver() || playerTurn) return 0;
+
+        skipDeadEnemies();
+        if (nextEnemy >= enemies.size()) {          
+            endEnemyPhase();
+            return 0;
+        }
+
+        lastActor = nextEnemy;
+        Enemy enemy = enemies.get(nextEnemy);
+        nextEnemy++;
+
+        int damage = Math.max(1, enemy.getAttack() - player.getDefense());
+        player.takeDamage(damage);
+        log.add(enemy.getName() + " hits you for " + damage + (player.isAlive() ? "" : " - you died!"));
+
+
+        skipDeadEnemies();
+        if (nextEnemy >= enemies.size()) endEnemyPhase();
+        return damage;
+    }
 
 
     public void enemyPhase() {
-        if (isOver() || playerTurn) return;
+        while (!playerTurn && !isOver()) enemyAct();
+    }
 
-        for (Enemy enemy : enemies) {
-            if (!enemy.isAlive() || !player.isAlive()) continue;
-            int damage = Math.max(1, enemy.getAttack() - player.getDefense());
-            player.takeDamage(damage);
-            log.add("An enemy hits you for " + damage + (player.isAlive() ? "" : " - you died!"));
-        }
+    private void skipDeadEnemies() {
+        while (nextEnemy < enemies.size() && !enemies.get(nextEnemy).isAlive()) nextEnemy++;
+    }
+
+    private void endEnemyPhase() {
+        nextEnemy = 0;
         playerTurn = true;
     }
 
@@ -108,6 +139,9 @@ public class Battle {
     public boolean isOver() { return !player.isAlive() || !anyEnemyAlive(); }
     public boolean playerWon() { return player.isAlive() && !anyEnemyAlive(); }
     public List<String> getLog() { return log; }
+
+    /** Index (in the enemy list) of the enemy that attacked most recently, or -1. */
+    public int getLastActor() { return lastActor; }
 
     private boolean anyEnemyAlive() {
         for (Enemy e : enemies) if (e.isAlive()) return true;

@@ -1,7 +1,6 @@
 package io.github.game2d.dungeoncrawler.items;
 
 public class Item {
-
     private String name;
     private String description;
 

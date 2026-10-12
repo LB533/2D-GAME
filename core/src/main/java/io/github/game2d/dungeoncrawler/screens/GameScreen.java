@@ -22,6 +22,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.events.All_Battles;
+import io.github.game2d.dungeoncrawler.events.All_Events;
 import io.github.game2d.dungeoncrawler.events.BattleDefinition;
 
 import java.util.HashSet;
@@ -30,7 +31,7 @@ import java.util.Set;
 
 public class GameScreen implements Screen {
 
-    private static final String MAP_FILE = "maps/test_battle8.tmx";
+    private final String mapFile;
     private static final float VIEW_W = 640f;
     private static final float VIEW_H = 360f;
     private static final float SPEED = 120f;
@@ -42,14 +43,17 @@ public class GameScreen implements Screen {
     private final OrthogonalTiledMapRenderer mapRenderer;
     private final TiledMapTileLayer walls;
     private final MapLayer events;
+    private final MapObject spawnObject;
     private final OrthographicCamera camera;
     private final FitViewport viewport;
     private final ShapeRenderer shapeRenderer;
+    private final String spawnName;
     private Texture TankTexture = new Texture(Gdx.files.internal("sprites/tank_still.png"));
     private Texture MageTexture = new Texture(Gdx.files.internal("sprites/mage_still.png"));
     private Texture AssassinTexture = new Texture(Gdx.files.internal("sprites/assassin_still.png"));
     private Texture ThiefTexture = new Texture(Gdx.files.internal("sprites/thief_still.png"));
-    private SpriteBatch batch;
+    private Texture PriestTexture = new Texture(Gdx.files.internal("sprites/priest_still.png"));
+    private final SpriteBatch batch;
 
     private final float mapWidth;
     private final float mapHeight;
@@ -60,15 +64,19 @@ public class GameScreen implements Screen {
     private RectangleMapObject lastEvent;
     private final Set<RectangleMapObject> triggeredEvents = new HashSet<>();
 
-    public GameScreen(Main game, Player player) {
+    public GameScreen(Main game, Player player, String mapFile, String spawnName) {
         this.game = game;
         this.player = player;
+        this.mapFile = mapFile;
+        this.spawnName = spawnName;
 
-        map = new TmxMapLoader().load(MAP_FILE);
+
+        map = new TmxMapLoader().load(mapFile);
         mapRenderer = new OrthogonalTiledMapRenderer(map);   // 1 world unit = 1 pixel
 
         walls = (TiledMapTileLayer) map.getLayers().get("walls");
         events = map.getLayers().get("events");
+        spawnObject = events.getObjects().get(spawnName);
 
         int tilesX = map.getProperties().get("width", Integer.class);
         int tilesY = map.getProperties().get("height", Integer.class);
@@ -81,10 +89,11 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         viewport = new FitViewport(VIEW_W, VIEW_H, camera);
         shapeRenderer = new ShapeRenderer();
+        batch = new SpriteBatch();
 
 
-        posX = tileW * 2f;
-        posY = mapHeight - tileH * 3.9f;
+        posX = spawnObject.getProperties().get("x", Float.class);
+        posY = spawnObject.getProperties().get("y", Float.class);
     }
 
 
@@ -111,6 +120,14 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
             ;
             game.setScreen(new InventoryScreen(game, this, player));
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            ;
+            game.setScreen(new EventScreen(game, this, player, All_Events.get("shrine"),  new Runnable() {
+                @Override
+                public void run() {
+                }
+            }));
         }
 
 
@@ -159,6 +176,8 @@ public class GameScreen implements Screen {
         }
 
         final RectangleMapObject battleEvent = touching;
+        final RectangleMapObject randomEvent = touching;
+        final RectangleMapObject exitEvent = touching;
 
         if (touching != null && !triggeredEvents.contains(touching) && touching != lastEvent) {
             String type = touching.getProperties().get("type", "", String.class);
@@ -175,8 +194,33 @@ public class GameScreen implements Screen {
                             triggeredEvents.add(battleEvent);
                         }
                     }));
-                // Here: build the enemies from touching.getProperties().get("enemy", ...)
-                // and call game.setScreen(new BattleScreen(game, this, player, enemies, skills));
+            }
+            if ("random".equals(type)) {
+                String eventId = touching.getProperties().get("random", "", String.class);
+                triggeredEvents.add(touching);
+                game.setScreen(new EventScreen(game, this, player, All_Events.get(eventId), new Runnable() {
+                    @Override
+                    public void run() {
+                        triggeredEvents.add(randomEvent);
+                    }
+                }));
+            }
+            if ("exit".equals(type)) {
+                String nextMap = touching.getProperties().get("map", "", String.class);
+
+                String nextSpawn = touching.getProperties().get("spawn", "start", String.class);
+
+                if (nextMap.isEmpty()) {
+                    Gdx.app.error("event", "Exit has no 'map' property");
+                    return;
+                }
+
+                game.setScreen(
+                    new GameScreen(game, player, nextMap, nextSpawn)
+                );
+
+                dispose();
+                return;
             }
         }
 
@@ -207,6 +251,8 @@ public class GameScreen implements Screen {
             batch.draw(MageTexture, posX, posY, 32, 40);
         } else if ("Thief".equals(playerClass)) {
             batch.draw(ThiefTexture, posX, posY, 32, 40);
+        } else if ("Priest".equals(playerClass)) {
+            batch.draw(PriestTexture, posX, posY, 32, 40);
         } else {
         batch.end();
 
@@ -230,7 +276,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        batch = new SpriteBatch();
+        //batch = new SpriteBatch();
         Gdx.input.setInputProcessor(null);
     }
 
@@ -250,6 +296,7 @@ public class GameScreen implements Screen {
     public void dispose() {
         shapeRenderer.dispose();
         mapRenderer.dispose();
+        batch.dispose();
         map.dispose();
     }
 }
