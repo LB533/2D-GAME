@@ -7,6 +7,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -18,9 +19,7 @@ import io.github.game2d.dungeoncrawler.Main;
 import io.github.game2d.dungeoncrawler.entities.Combatant;
 import io.github.game2d.dungeoncrawler.entities.Enemy;
 import io.github.game2d.dungeoncrawler.entities.Player;
-import io.github.game2d.dungeoncrawler.events.All_Battles;
 import io.github.game2d.dungeoncrawler.events.Battle;
-import io.github.game2d.dungeoncrawler.events.BattleDefinition;
 import io.github.game2d.dungeoncrawler.skills.skill;
 import io.github.game2d.dungeoncrawler.skills.skillType;
 
@@ -35,21 +34,21 @@ public class FightScreen extends ScreenAdapter {
     private static final float VW = 960f;
     private static final float VH = 540f;
 
-    private static final float ENEMY_W = 90f;
-    private static final float ENEMY_H = 110f;
-    private static final float ENEMY_Y = 250f;
-    private static final float ENEMY_START_X = 80f;
-    private static final float ENEMY_GAP = 140f;
+    private static final float ENEMY_W = 120f;
+    private static final float ENEMY_H = 140f;
+    private static final float ENEMY_Y = 215f;
+    private static final float ENEMY_MAX_GAP = 60f;
 
-    private static final float HERO_X = 760f;
-    private static final float HERO_Y = 240f;
-    private static final float HERO_W = 80f;
-    private static final float HERO_H = 100f;
+    // where the hero's damage / heal / magick popups float up from (above the status windows)
+    private static final float POPUP_X = VW / 2f;
+    private static final float POPUP_Y = 185f;
 
     // ---------- timings, in seconds ----------
     private static final float ACTION_TIME = 0.7f;
     private static final float ENEMY_WAIT = 0.5f;
+    private static final float ENEMY_STEP_WAIT = 0.25f;
     private static final float END_TIME = 2.0f;
+    private static final float HIT_TIME = 0.4f;
 
     private enum State { MENU, SKILLS, TARGET, PLAYER_ACTION, ENEMY_WAIT, ENEMY_ACTION, ENDING }
 
@@ -75,7 +74,7 @@ public class FightScreen extends ScreenAdapter {
     private final List<Enemy> enemies;
     private final List<skill> skills;
     private final int gold_reward;
-    private final Runnable onWin;          // e.g. give gold; may be null
+    private final Runnable onWin;
     private final Battle battle;
 
     private final OrthographicCamera camera = new OrthographicCamera();
@@ -83,7 +82,11 @@ public class FightScreen extends ScreenAdapter {
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
     private final BitmapFont font = new BitmapFont();
+    private Texture CombatTexture =  new Texture(Gdx.files.internal("sprites/dungeon_combat_bg.png"));
 
+
+    private final float enemyStartX;
+    private final float enemySpacing;
     private final int[] enemyMaxHealth;
     private final float[] enemyShownHealth;
     private final float[] enemyAlpha;
@@ -100,12 +103,13 @@ public class FightScreen extends ScreenAdapter {
 
     private State state;
     private float timer;
-    private float time;                  // total time on this screen, for small blinking effects
-    private int cursor;                  // position in the current menu
-    private skill pendingSkill;          // skill waiting for a target; null means a basic attack
-    private int targetIndex;             // which enemy the arrow points at
-    private String info = "";            // short message, e.g. "You can't do that."
-    private String message;              // the big line at the top
+    private float time;
+    private int cursor;
+    private skill pendingSkill;
+    private int targetIndex;
+    private int actingEnemy = -1;
+    private String info = "";
+    private String message;
     private boolean leaving;
 
     public FightScreen(Main game, Screen previous, Player player,
@@ -120,6 +124,10 @@ public class FightScreen extends ScreenAdapter {
         this.battle = new Battle(player, enemies);
 
         int n = enemies.size();
+        float gap = n > 1 ? Math.min(ENEMY_MAX_GAP, (VW - 120f - n * ENEMY_W) / (n - 1)) : 0f;
+        enemySpacing = ENEMY_W + gap;
+        enemyStartX = (VW - (n * ENEMY_W + (n - 1) * gap)) / 2f;
+
         enemyMaxHealth = new int[n];
         enemyShownHealth = new float[n];
         enemyAlpha = new float[n];
@@ -171,15 +179,19 @@ public class FightScreen extends ScreenAdapter {
                 break;
             case ENEMY_WAIT:
                 if (timer <= 0) {
-                    runEnemyPhase();
+                    runEnemyStep();
                 }
                 break;
             case ENEMY_ACTION:
                 if (timer <= 0) {
                     if (battle.isOver()) {
                         startEnding();
-                    } else {
+                    } else if (battle.isPlayerTurn()) {
+                        actingEnemy = -1;
                         backToMenu();
+                    } else {
+                        state = State.ENEMY_WAIT;
+                        timer = ENEMY_STEP_WAIT;
                     }
                 }
                 break;
@@ -197,7 +209,7 @@ public class FightScreen extends ScreenAdapter {
     // ---------- menus ----------
 
     private void updateMenu() {
-        int count = skills.isEmpty() ? 1 : 2;            // Attack, Skills
+        int count = skills.isEmpty() ? 1 : 2;
         cursor = moveCursor(cursor, count);
         if (pressed(Input.Keys.ENTER)) {
             if (cursor == 0) {
@@ -324,13 +336,15 @@ public class FightScreen extends ScreenAdapter {
         info = "";
     }
 
-    private void runEnemyPhase() {
+
+    private void runEnemyStep() {
         int logSize = battle.getLog().size();
         int playerBefore = player.getHealth();
         int[] enemiesBefore = new int[enemies.size()];
         for (int i = 0; i < enemies.size(); i++) enemiesBefore[i] = enemies.get(i).getHealth();
 
-        battle.enemyPhase();
+        battle.enemyAct();
+        actingEnemy = battle.getLastActor();
 
         showChanges(playerBefore, enemiesBefore);
         showLatestLog(logSize);
@@ -342,14 +356,14 @@ public class FightScreen extends ScreenAdapter {
     private void showChanges(int playerBefore, int[] enemiesBefore) {
         int heroDiff = player.getHealth() - playerBefore;
         if (heroDiff != 0) {
-            addPopup(heroDiff, HERO_X + HERO_W / 2, HERO_Y + HERO_H);
-            if (heroDiff < 0) heroHitTimer = 0.4f;
+            addPopup(heroDiff, POPUP_X - 70f, POPUP_Y);
+            if (heroDiff < 0) heroHitTimer = HIT_TIME;
         }
         for (int i = 0; i < enemies.size(); i++) {
             int diff = enemies.get(i).getHealth() - enemiesBefore[i];
             if (diff != 0) {
                 addPopup(diff, enemyX(i) + ENEMY_W / 2, ENEMY_Y + ENEMY_H);
-                if (diff < 0) enemyHitTimer[i] = 0.4f;
+                if (diff < 0) enemyHitTimer[i] = HIT_TIME;
             }
         }
     }
@@ -359,7 +373,7 @@ public class FightScreen extends ScreenAdapter {
         int diff = player.getMagick() - magickBefore;
         if (diff != 0) {
             String text = (diff > 0 ? "+" : "") + diff + " MP";
-            popups.add(new Popup(text, HERO_X + HERO_W / 2, HERO_Y + HERO_H - 30,
+            popups.add(new Popup(text, POPUP_X + 70f, POPUP_Y,
                 new Color(0.45f, 0.65f, 1f, 1f)));
         }
     }
@@ -383,8 +397,8 @@ public class FightScreen extends ScreenAdapter {
     private void startEnding() {
         state = State.ENDING;
         timer = END_TIME;
-        final BattleDefinition def = All_Battles.get("goblin_ambush");
-        message = battle.playerWon() ? "Victory! You won " + def.getGoldReward() + " gold." : "You were defeated...";
+        actingEnemy = -1;
+        message = battle.playerWon() ? "Victory! You won " + gold_reward + " gold." : "You were defeated...";
     }
 
 
@@ -421,13 +435,14 @@ public class FightScreen extends ScreenAdapter {
     }
 
 
+
     private float lunge() {
         float t = 1f - Math.max(0f, timer) / ACTION_TIME;
         return MathUtils.sin(MathUtils.clamp(t, 0f, 1f) * MathUtils.PI);
     }
 
     private float enemyX(int index) {
-        return ENEMY_START_X + index * ENEMY_GAP;
+        return enemyStartX + index * enemySpacing;
     }
 
 
@@ -443,11 +458,22 @@ public class FightScreen extends ScreenAdapter {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         viewport.apply();
+
+        // The whole screen shakes for a moment when the hero is hit.
+        float shake = heroHitTimer > 0 ? MathUtils.sin(time * 70f) * 6f * (heroHitTimer / HIT_TIME) : 0f;
+        camera.position.set(VW / 2f + shake, VH / 2f, 0);
+        camera.update();
+
         shapes.setProjectionMatrix(camera.combined);
         batch.setProjectionMatrix(camera.combined);
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        batch.begin();
+        batch.draw(CombatTexture, -20, -20, VW + 40, VH + 40);
+        batch.end();
+
 
         drawShapes();
         drawTexts();
@@ -459,12 +485,16 @@ public class FightScreen extends ScreenAdapter {
         // background
         Color top = new Color(0.12f, 0.10f, 0.20f, 1f);
         Color bottom = new Color(0.03f, 0.03f, 0.06f, 1f);
-        shapes.rect(0, 0, VW, VH, bottom, bottom, top, top);
         shapes.setColor(0.10f, 0.09f, 0.12f, 1f);
-        shapes.rect(0, 170, VW, 100);
+
 
         drawEnemies();
-        drawHero();
+
+        // red flash when the hero is hit
+        if (heroHitTimer > 0) {
+            shapes.setColor(1f, 0.1f, 0.1f, 0.35f * (heroHitTimer / HIT_TIME));
+            shapes.rect(-20, -20, VW + 40, VH + 40);
+        }
 
         // windows
         window(20, 20, 260, 150);                       // commands
@@ -484,8 +514,18 @@ public class FightScreen extends ScreenAdapter {
             if (alpha <= 0f) continue;
 
             float x = enemyX(i);
-            if (state == State.ENEMY_ACTION && enemies.get(i).isAlive()) {
-                x += 30f * lunge();
+            float y = ENEMY_Y;
+            float w = ENEMY_W;
+            float h = ENEMY_H;
+
+
+            if (state == State.ENEMY_ACTION && i == actingEnemy && enemies.get(i).isAlive()) {
+                float l = lunge();
+                float grow = 1f + 0.25f * l;
+                x -= (w * grow - w) / 2f;
+                w *= grow;
+                h *= grow;
+                y -= 40f * l;
             }
             float shake = enemyHitTimer[i] > 0 ? MathUtils.sin(time * 70f) * 5f : 0f;
 
@@ -493,23 +533,12 @@ public class FightScreen extends ScreenAdapter {
             Color c = enemyColors[i % enemyColors.length];
             boolean flash = enemyHitTimer[i] > 0 && ((int) (time * 25f)) % 2 == 0;
             shapes.setColor(flash ? 1f : c.r, flash ? 1f : c.g, flash ? 1f : c.b, alpha);
-            shapes.rect(x + shake, ENEMY_Y, ENEMY_W, ENEMY_H);
+            shapes.rect(x + shake, y, w, h);
 
 
             bar(enemyX(i), ENEMY_Y - 16, ENEMY_W, 8, enemyShownHealth[i], enemyMaxHealth[i],
                 new Color(0.9f, 0.3f, 0.3f, alpha));
         }
-    }
-
-    private void drawHero() {
-        float x = HERO_X;
-        if (state == State.PLAYER_ACTION) x -= 70f * lunge();   // the hero steps towards the enemies
-        float shake = heroHitTimer > 0 ? MathUtils.sin(time * 70f) * 5f : 0f;
-
-
-        boolean flash = heroHitTimer > 0 && ((int) (time * 25f)) % 2 == 0;
-        shapes.setColor(flash ? 1f : 0.30f, flash ? 1f : 0.55f, flash ? 1f : 0.90f, 1f);
-        shapes.rect(x + shake, HERO_Y, HERO_W, HERO_H);
     }
 
 
@@ -596,7 +625,7 @@ public class FightScreen extends ScreenAdapter {
         menuLine(text, index, x, y, true);
     }
 
-    /** enabled == false draws the line dimmed, e.g. a skill the hero can't pay for. */
+
     private void menuLine(String text, int index, float x, float y, boolean enabled) {
         boolean selected = index == cursor;
         if (enabled) {

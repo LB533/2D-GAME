@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -78,7 +79,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Tank.applyStats(player);
                 Tank.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
             }
         });
 
@@ -89,7 +90,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Mage.applyStats(player);
                 Mage.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
             }
         });
 
@@ -100,7 +101,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Thief.applyStats(player);
                 Thief.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
             }
         });
 
@@ -111,7 +112,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Priest.applyStats(player);
                 Priest.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
             }
         });
 
@@ -122,7 +123,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Assassin.applyStats(player);
                 Assassin.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
             }
         });
 

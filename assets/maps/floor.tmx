@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="21" nextobjectid="31">
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="41">
+ <editorsettings>
+  <export format="tmx"/>
+ </editorsettings>
  <tileset firstgid="1" source="../tilesets/dungeon_couloirs_preview.tsx"/>
  <tileset firstgid="1537" source="../tilesets/dungeon_tileset.tsx"/>
  <tileset firstgid="1555" source="../tilesets/dungeon_tileset(1).tsx"/>
  <tileset firstgid="1585" source="../tilesets/dungeon_tileset(4).tsx"/>
  <objectgroup id="20" name="events">
-  <object id="30" x="188" y="130" width="64" height="64">
+  <object id="30" name="battle goblin_ambush" x="188" y="130" width="64" height="64">
    <properties>
     <property name="battle" value="goblin_ambush"/>
+    <property name="type" value="battle"/>
+   </properties>
+  </object>
+  <object id="31" name="battle demon_boss" x="686" y="216" width="64" height="64">
+   <properties>
+    <property name="battle" value="demon_boss"/>
+    <property name="type" value="battle"/>
+   </properties>
+  </object>
+  <object id="32" name="battle crypt_guards" x="382" y="418" width="64" height="64">
+   <properties>
+    <property name="battle" value="crypt_guards"/>
     <property name="type" value="battle"/>
    </properties>
   </object>
@@ -60,6 +75,15 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
+ <objectgroup id="21" name="stairs">
+  <object id="40" name="teleports" x="892" y="193" width="69" height="61">
+   <properties>
+    <property name="targetMap" value="maps/floor2.tmx"/>
+    <property name="targetX" type="int" value="6"/>
+    <property name="targetY" type="int" value="3"/>
+   </properties>
+  </object>
+ </objectgroup>
  <layer id="10" name="ground" width="30" height="20">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
