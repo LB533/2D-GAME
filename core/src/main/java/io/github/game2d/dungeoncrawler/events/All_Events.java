@@ -12,10 +12,10 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Every event in the game, defined once. Looked up by id, e.g. from a Tiled "event" property. */
+
 public class All_Events {
 
-    // Must stay ABOVE the static block: static code runs top to bottom.
+
     private static final Map<String, Event> ALL = new HashMap<>();
 
     static {
