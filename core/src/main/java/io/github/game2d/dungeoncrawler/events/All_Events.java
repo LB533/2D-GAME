@@ -27,6 +27,12 @@ public class All_Events {
             new Choice("Leave it alone", null,
                 new Outcome("You walk away.", Arrays.<Effect>asList()))
         )));
+       register(new Event("spike_trap", "Spike Trap", "As you walk down the hallway, you feel your feet slowly sink into the ground, then you hear a click.", Arrays.asList(
+            new Choice("Try to brace for impact", null,
+                new Outcome("The spike hits you in the chest, you are in great pain.", Arrays.<Effect>asList(new LoseHealth(3)))),
+            new Choice("Disarm the trap", new IsClass("Thief") ,
+                new Outcome("You keep your foot on the pressure plate, and slowly work your way to the mechanism, successfully disarming it", Arrays.<Effect>asList()))
+        )));
 
     }
 
