@@ -25,7 +25,9 @@ import io.github.game2d.dungeoncrawler.events.All_Battles;
 import io.github.game2d.dungeoncrawler.events.All_Events;
 import io.github.game2d.dungeoncrawler.events.BattleDefinition;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -54,6 +56,8 @@ public class GameScreen implements Screen {
     private Texture ThiefTexture = new Texture(Gdx.files.internal("sprites/thief_still.png"));
     private Texture PriestTexture = new Texture(Gdx.files.internal("sprites/priest_still.png"));
     private final SpriteBatch batch;
+    private final List<Texture> walkFrames = new ArrayList<Texture>();
+    private float walkTime = 0f;
 
     private final float mapWidth;
     private final float mapHeight;
@@ -91,6 +95,12 @@ public class GameScreen implements Screen {
         shapeRenderer = new ShapeRenderer();
         batch = new SpriteBatch();
 
+        String cls = player.getPlayerClass().toLowerCase();
+        for (int i = 0; Gdx.files.internal("sprites/" + cls + "_walks/walk_" + i + ".png").exists(); i++) {
+            walkFrames.add(new Texture(Gdx.files.internal("sprites/" + cls + "_walks/walk_" + i + ".png")));
+        }
+
+
 
         posX = spawnObject.getProperties().get("x", Float.class);
         posY = spawnObject.getProperties().get("y", Float.class);
@@ -123,12 +133,16 @@ public class GameScreen implements Screen {
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             ;
-            game.setScreen(new EventScreen(game, this, player, All_Events.get("shrine"),  new Runnable() {
+            game.setScreen(new EventScreen(game, this, player, All_Events.get("spike_trap"),  new Runnable() {
                 @Override
                 public void run() {
                 }
             }));
         }
+
+        float oldX = posX;
+        float oldY = posY;
+
 
 
         float newX = MathUtils.clamp(posX + dx * SPEED * delta, 0, mapWidth - size);
@@ -136,6 +150,8 @@ public class GameScreen implements Screen {
 
         float newY = MathUtils.clamp(posY + dy * SPEED * delta, 0, mapHeight - size);
         if (!isBlocked(posX, newY)) posY = newY;
+
+        walkTime = (posX != oldX || posY != oldY) ? walkTime + delta : 0f;
 
 
         float camX = MathUtils.clamp(posX + size / 2, VIEW_W / 2, Math.max(VIEW_W / 2, mapWidth - VIEW_W / 2));
@@ -241,7 +257,10 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
-        if ("Tank".equals(playerClass)) {
+
+        if (walkTime > 0 && !walkFrames.isEmpty()) {
+            batch.draw(walkFrames.get((int) (walkTime / 0.12f) % walkFrames.size()), posX, posY, 32, 40);
+        } else if ("Tank".equals(playerClass)) {
             batch.draw(TankTexture, posX, posY, 32, 40);
         } else if ("Assassin".equals(playerClass)) {
             batch.draw(AssassinTexture, posX, posY, 32, 40);
