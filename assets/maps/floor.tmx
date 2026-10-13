@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="41">
- <editorsettings>
-  <export format="tmx"/>
- </editorsettings>
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="45">
  <tileset firstgid="1" source="../tilesets/dungeon_couloirs_preview.tsx"/>
  <tileset firstgid="1537" source="../tilesets/dungeon_tileset.tsx"/>
  <tileset firstgid="1555" source="../tilesets/dungeon_tileset(1).tsx"/>
@@ -26,6 +23,21 @@
     <property name="type" value="battle"/>
    </properties>
   </object>
+  <object id="41" name="start" x="65.3333" y="98" width="29" height="27.3333"/>
+  <object id="42" name="sorti_map2" x="894.167" y="194.167" width="69" height="61">
+   <properties>
+    <property name="map" value="maps/floor2.tmx"/>
+    <property name="spawn" value="start"/>
+    <property name="type" value="exit"/>
+   </properties>
+  </object>
+  <object id="43" name="shrine" x="318" y="220" width="29" height="33">
+   <properties>
+    <property name="random" value="shrine"/>
+    <property name="type" value="random"/>
+   </properties>
+  </object>
+  <object id="44" x="74" y="706"/>
  </objectgroup>
  <layer id="6" name="Calque de Tuiles 1" width="30" height="20">
   <data encoding="csv">
@@ -45,7 +57,7 @@
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1073742765,1073742766,1073742766,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
@@ -75,15 +87,6 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="21" name="stairs">
-  <object id="40" name="teleports" x="892" y="193" width="69" height="61">
-   <properties>
-    <property name="targetMap" value="maps/floor2.tmx"/>
-    <property name="targetX" type="int" value="6"/>
-    <property name="targetY" type="int" value="3"/>
-   </properties>
-  </object>
- </objectgroup>
  <layer id="10" name="ground" width="30" height="20">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -100,9 +103,9 @@
 0,0,0,0,0,0,396,397,398,343,344,345,346,347,0,0,0,0,0,0,889,889,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,444,445,446,391,392,393,394,395,0,0,0,0,0,0,935,936,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,492,493,494,394,395,396,591,592,0,0,0,0,0,0,983,984,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,540,541,542,442,443,444,639,640,0,0,0,0,0,0,1031,1032,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,490,491,492,0,0,0,0,0,0,0,0,889,889,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,295,296,297,206,206,195,196,197,198,199,200,201,202,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,540,541,542,442,443,444,639,640,0,0,0,0,0,0,1084,1085,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,490,491,492,0,0,0,0,0,0,0,0,1084,1085,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,295,296,297,206,206,195,196,197,198,199,200,1073742765,1073742766,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,343,344,345,346,347,243,244,245,246,247,248,249,250,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

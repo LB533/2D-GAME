@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 
 public final class All_Battles {
 
-    // One line per enemy kind. The stats stay in your Goblin / Skeleton / Demon classes.
+
     public static final EnemyMaker GOBLIN   = maker(Goblin::applyStats);
     public static final EnemyMaker SKELETON = maker(Skeleton::applyStats);
     public static final EnemyMaker DEMON    = maker(Demon::applyStats);

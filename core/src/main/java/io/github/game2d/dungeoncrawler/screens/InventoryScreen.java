@@ -14,7 +14,6 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 
 public class InventoryScreen implements Screen {
 
-    // Virtual size: all positions below are in these units, not real pixels.
     private static final float VIEW_W = 960f;
     private static final float VIEW_H = 540f;
 
