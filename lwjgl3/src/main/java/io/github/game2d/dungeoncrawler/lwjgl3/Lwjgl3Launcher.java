@@ -11,6 +11,7 @@ public class Lwjgl3Launcher {
 
         // Force GLFW to use X11 instead of Wayland
         GLFW.glfwInitHint(GLFW.GLFW_PLATFORM, GLFW.GLFW_PLATFORM_X11);
+        
 
         if (StartupHelper.startNewJvmIfRequired()) return;
 

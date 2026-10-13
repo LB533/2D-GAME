@@ -1,0 +1,302 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+
+skinparam backgroundColor #101318
+skinparam defaultFontName Monospaced
+skinparam defaultFontColor #E7EAF0
+skinparam classBackgroundColor #1B222C
+skinparam classBorderColor #8295AA
+skinparam classArrowColor #AEB8C2
+skinparam packageBackgroundColor #151B23
+skinparam packageBorderColor #465365
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor<<Core>> #263A32
+skinparam classBorderColor<<Core>> #8BC6A3
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classMethodFontSize 12
+
+package "Modele" #182723 {
+  package "entities" {
+    interface Combatant {
+      +getName() : String
+      +getHealth() : int
+      +getAttack() : int
+      +getDefense() : int
+      +getInitiative() : int
+      +takeDamage(amount : int) : void
+      +isAlive() : boolean
+    }
+    class Player <<Core>> {
+      -name : String
+      -health : int
+      -maxHealth : int
+      -attack : int
+      -defense : int
+      -initiative : int
+      -magick : int
+      -playerClass : String
+      -skills : List<skill>
+      -items : List<Item>
+      -gold : int
+      +Player(x : float, y : float)
+      +getName() : String
+      +getHealth() : int
+      +getSkills() : List<skill>
+      +getItems() : List<Item>
+      +addSkill(ability : skill) : void
+      +addItem(item : Item) : void
+      +removeItem(item : Item) : void
+      +takeDamage(amount : int) : void
+      +isAlive() : boolean
+    }
+    class Enemy {
+      -name : String
+      -health : int
+      -attack : int
+      -defense : int
+      -initiative : int
+      +Enemy(x : float, y : float)
+      +getName() : String
+      +getHealth() : int
+      +takeDamage(damage : int) : void
+      +isAlive() : boolean
+    }
+  }
+  package "skills" {
+    class skill {
+      -name : String
+      -cost : int
+      -description : String
+      -amount : int
+      -type : skillType
+      +skill(name : String, cost : int, description : String, amount : int, type : skillType)
+      +getName() : String
+      +getCost() : int
+      +getAmount() : int
+      +getType() : skillType
+    }
+    enum skillType {
+      +ENEMY
+      +ALL_ENEMY
+      +SELF
+    }
+  }
+  package "items" {
+    class Item {
+      -name : String
+      -description : String
+      +Item(name : String, description : String)
+      +getName() : String
+      +getDescription() : String
+    }
+    class Weapon {
+      -damage : int
+      +Weapon(name : String, description : String, damage : int)
+      +getDamage() : int
+    }
+    class Armor {
+      -defense : int
+      +Armor(name : String, description : String, defense : int)
+      +getDefense() : int
+    }
+    class Potion {
+      -type : PotionType
+      -amount : int
+      +Potion(type : PotionType, amount : int)
+      +getType() : PotionType
+      +getAmount() : int
+    }
+    enum PotionType {
+      +HEALING
+      +POISON
+    }
+  }
+  package "inventory" {
+    class inventory {
+      -items : List<Item>
+      +inventory()
+      +addItem(item : Item) : void
+      +removeItem(item : Item) : void
+      +getItems() : List<Item>
+    }
+  }
+}
+
+package "Evenements" #292437 {
+  interface EnemyMaker {
+    +create() : Enemy
+  }
+  class BattleDefinition {
+    -battleId : String
+    -makers : List<EnemyMaker>
+    -goldReward : int
+    +BattleDefinition(battleId : String, goldReward : int, makers : EnemyMaker...)
+    +createEnemies() : List<Enemy>
+    +getGoldReward() : int
+  }
+  class Battle <<Core>> {
+    -player : Player
+    -enemies : List<Enemy>
+    -log : List<String>
+    -playerTurn : boolean
+    +Battle(player : Player, enemies : List<Enemy>)
+    +playerAttack(target : Enemy) : int
+    +playerSkill(ability : skill, target : Combatant) : int
+    +enemyAct() : int
+    +isOver() : boolean
+    +playerWon() : boolean
+    +getLog() : List<String>
+  }
+  class Event <<Core>> {
+    ~id : String
+    ~title : String
+    ~description : String
+    ~choices : List<Choice>
+    +Event(id : String, title : String, description : String, choices : List<Choice>)
+    +getTitle() : String
+    +getDescription() : String
+    +getChoices() : List<Choice>
+  }
+  class Choice {
+    ~label : String
+    ~requirement : Requirement
+    ~outcome : Outcome
+    +Choice(label : String, requirement : Requirement, outcome : Outcome)
+    +isAvailable(player : Player) : boolean
+    +getLockedReason() : String
+  }
+  class Outcome {
+    ~text : String
+    ~effects : List<Effect>
+    +Outcome(text : String, effects : List<Effect>)
+    +getText() : String
+    +getEffects() : List<Effect>
+  }
+  interface Effect {
+    +apply(player : Player) : String
+  }
+  interface Requirement {
+    +playerTest(player : Player) : boolean
+    +itemTest(item : Item) : boolean
+    +describe() : String
+  }
+  class GainGold {
+    -amount : int
+    +GainGold(amount : int)
+    +apply(player : Player) : String
+  }
+  class GainHealth {
+    -amount : int
+    +GainHealth(amount : int)
+    +apply(player : Player) : String
+  }
+  class LoseHealth {
+    -amount : int
+    +LoseHealth(amount : int)
+    +apply(player : Player) : String
+  }
+}
+
+package "Interface" #32291D {
+  class Main <<Core>> {
+    +Main()
+    +create() : void
+  }
+  package "screens" {
+    class MenuScreen {
+      -game : Main
+      -selected : int
+      +MenuScreen(game : Main)
+      +show() : void
+      +render(delta : float) : void
+      +dispose() : void
+    }
+    class CharacterSelectScreen {
+      -game : Main
+      -selectedClass : String
+      +CharacterSelectScreen(game : Main)
+      +show() : void
+      +render(delta : float) : void
+    }
+    class GameScreen {
+      -game : Main
+      -player : Player
+      -mapFile : String
+      -posX : float
+      -posY : float
+      +GameScreen(game : Main, player : Player, mapFile : String, spawnName : String)
+      +render(delta : float) : void
+      +dispose() : void
+    }
+    class FightScreen <<Core>> {
+      -game : Main
+      -player : Player
+      -enemies : List<Enemy>
+      -skills : List<skill>
+      -battle : Battle
+      +FightScreen(game : Main, previous : Screen, player : Player, enemies : List<Enemy>, skills : List<skill>, goldReward : int, onWin : Runnable)
+      +render(delta : float) : void
+      +dispose() : void
+    }
+    class EventScreen {
+      -game : Main
+      -player : Player
+      -event : Event
+      +EventScreen(game : Main, previous : Screen, player : Player, event : Event, onClose : Runnable)
+      +render(delta : float) : void
+    }
+    class InventoryScreen {
+      -game : Main
+      -player : Player
+      +InventoryScreen(game : Main, previous : Screen, player : Player)
+      +render(delta : float) : void
+    }
+  }
+
+  class Game <<external>>
+  class ScreenAdapter <<external>>
+  interface Screen <<external>>
+}
+Main --|> Game
+MenuScreen --|> ScreenAdapter
+FightScreen --|> ScreenAdapter
+CharacterSelectScreen ..|> Screen
+GameScreen ..|> Screen
+EventScreen ..|> Screen
+InventoryScreen ..|> Screen
+
+Player ..|> Combatant
+Enemy ..|> Combatant
+Weapon --|> Item
+Armor --|> Item
+Potion --|> Item
+
+Player "1" --> "0..*" skill : skills
+Player "1" --> "0..*" Item : items
+inventory "1" --> "0..*" Item : items
+skill --> skillType : type
+Potion --> PotionType : type
+Battle "0..*" --> "1" Player : player
+Battle "1" --> "0..*" Enemy : enemies
+BattleDefinition "1" --> "0..*" EnemyMaker : makers
+BattleDefinition ..> Enemy : creates
+Event "1" --> "0..*" Choice : choices
+Choice "0..*" --> "1" Requirement : requirement
+Choice "0..*" --> "1" Outcome : outcome
+Outcome "1" --> "0..*" Effect : effects
+GainGold ..|> Effect
+GainHealth ..|> Effect
+LoseHealth ..|> Effect
+
+GameScreen "0..*" --> "1" Player : player
+FightScreen "0..*" --> "1" Player : player
+FightScreen "1" --> "0..*" Enemy : enemies
+FightScreen "1" --> "0..*" skill : skills
+FightScreen "0..*" --> "1" Battle : battle
+EventScreen "0..*" --> "1" Player : player
+EventScreen "0..*" --> "1" Event : event
+InventoryScreen "0..*" --> "1" Player : player
+
+@enduml
