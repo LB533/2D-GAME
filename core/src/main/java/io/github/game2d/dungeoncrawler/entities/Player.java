@@ -1,8 +1,7 @@
 package io.github.game2d.dungeoncrawler.entities;
 
-import io.github.game2d.dungeoncrawler.items.Item;
-import io.github.game2d.dungeoncrawler.items.Potion;
-import io.github.game2d.dungeoncrawler.items.PotionType;
+import io.github.game2d.dungeoncrawler.inventory.Inventory;
+import io.github.game2d.dungeoncrawler.items.*;
 import io.github.game2d.dungeoncrawler.skills.skill;
 
 import java.util.ArrayList;
@@ -21,8 +20,12 @@ public class Player implements Combatant{
     private int initiative;
     private int magick;
     private String playerClass;
-    private List<skill> skills = new ArrayList<>();;
-    private List<Item> items = new ArrayList<>();
+    private List<skill> skills = new ArrayList<>();
+    private Weapon weapon;
+    private Armor armor;
+    private Shield shield;
+    private Inventory inventory = new Inventory();
+
     private int gold;
 
 
@@ -66,12 +69,20 @@ public class Player implements Combatant{
 
     @Override
     public int getAttack() {
-        return attack;
+        int bonus = 0;
+        if (weapon != null) {
+            bonus = weapon.getDamage();
+        }
+        return attack + bonus;
     }
 
     @Override
     public int getDefense() {
-        return defense;
+        int bonus = 0;
+        if (armor != null) {
+            bonus = armor.getArmorDefense();
+        }
+        return attack + bonus;
     }
 
     @Override
@@ -94,15 +105,9 @@ public class Player implements Combatant{
         return skills;
     }
 
-    public List<Item> getItems() {
-        return items;
-    }
+    public Inventory getInventory() {return inventory; }
 
     public void addSkill(skill ability) { skills.add(ability); }
-
-    public void addItem(Item item ) {items.add(item);}
-
-    public void removeItem(Item item) {items.remove(item);}
 
     public void setPlayerClass(String playerCLass){
         this.playerClass = playerCLass;
@@ -185,5 +190,48 @@ public class Player implements Combatant{
         if (health > maxHealth){
             health = maxHealth;
         }
+    }
+
+    public Armor getArmor() { return armor;}
+
+    public Weapon getWeapon() { return weapon;}
+
+    public Shield getShield() { return shield;}
+
+    public void equipArmor (Armor armor) {
+        if (!inventory.containsItem(armor)) return;
+        this.armor = armor;
+        inventory.removeItem(armor);
+    }
+
+    public void unequipArmor () {
+        if (armor == null) return;
+        inventory.addItem(armor);
+        this.armor = null;
+    }
+
+    public void equipWeapon (Weapon weapon) {
+        if (!inventory.containsItem(weapon)) return;
+        this.weapon = weapon;
+        inventory.removeItem(weapon);
+    }
+
+    public void unequipWeapon () {
+        if (weapon == null) return;
+        inventory.addItem(weapon);
+        this.weapon = null;
+    }
+
+    public void equipShield (Shield shield) {
+        if (!inventory.containsItem(shield)) return;
+        this.shield = shield;
+        inventory.removeItem(shield);
+    }
+
+
+    public void unequipShield () {
+        if (shield == null) return;
+        inventory.addItem(shield);
+        this.shield = null;
     }
 }

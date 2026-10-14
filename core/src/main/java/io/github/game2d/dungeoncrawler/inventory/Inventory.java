@@ -6,11 +6,11 @@ import io.github.game2d.dungeoncrawler.items.Item;
 import java.util.ArrayList;
 import java.util.List;
 
-public class inventory {
+public class Inventory {
 
     private List<Item> items;
 
-    public inventory() {
+    public Inventory() {
         items = new ArrayList<>();
     }
 
@@ -24,5 +24,9 @@ public class inventory {
 
     public List<Item> getItems() {
         return items;
+    }
+
+    public boolean containsItem(Item item) {
+        return items.contains(item);
     }
 }

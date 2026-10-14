@@ -24,6 +24,7 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.events.All_Battles;
 import io.github.game2d.dungeoncrawler.events.All_Events;
 import io.github.game2d.dungeoncrawler.events.BattleDefinition;
+import io.github.game2d.dungeoncrawler.items.Item;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -116,14 +117,17 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1;
         if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
             final BattleDefinition def = All_Battles.get("goblin_ambush");
+            final Item reward = def.createItemReward();
             game.setScreen(new FightScreen(game, this, player,
                 def.createEnemies(),
                 player.getSkills(),
                 def.getGoldReward(),
+                reward,                                    // shown in the victory message
                 new Runnable() {
                     @Override
                     public void run() {
                         player.addGold(def.getGoldReward());
+                        if (reward != null) player.getInventory().addItem(reward);   // same object
                     }
                 }));
         }
@@ -199,12 +203,14 @@ public class GameScreen implements Screen {
             if ("battle".equals(type)) {
                 String battleId = touching.getProperties().get("battle", "", String.class);
                 final BattleDefinition def = All_Battles.get(battleId);
+                final Item reward = def.createItemReward();
                 game.setScreen(new FightScreen(game, this, player, def.createEnemies(),
-                    player.getSkills(), def.getGoldReward(),
+                    player.getSkills(), def.getGoldReward(), reward,
                     new Runnable() {
                         @Override
                         public void run() {
                             player.addGold(def.getGoldReward());
+                            if (reward != null) player.getInventory().addItem(reward);
                             triggeredEvents.add(battleEvent);
                         }
                     }));
