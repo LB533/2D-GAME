@@ -20,12 +20,11 @@ import io.github.game2d.dungeoncrawler.entities.Combatant;
 import io.github.game2d.dungeoncrawler.entities.Enemy;
 import io.github.game2d.dungeoncrawler.entities.Player;
 import io.github.game2d.dungeoncrawler.events.Battle;
+import io.github.game2d.dungeoncrawler.items.Item;
 import io.github.game2d.dungeoncrawler.skills.skill;
 import io.github.game2d.dungeoncrawler.skills.skillType;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 
 
 public class FightScreen extends ScreenAdapter {
@@ -74,6 +73,7 @@ public class FightScreen extends ScreenAdapter {
     private final List<Enemy> enemies;
     private final List<skill> skills;
     private final int gold_reward;
+    private final Item itemReward;
     private final Runnable onWin;
     private final Battle battle;
 
@@ -83,6 +83,7 @@ public class FightScreen extends ScreenAdapter {
     private final SpriteBatch batch = new SpriteBatch();
     private final BitmapFont font = new BitmapFont();
     private Texture CombatTexture =  new Texture(Gdx.files.internal("sprites/dungeon_combat_bg.png"));
+    private final Map<String, Texture> enemyTextures = new HashMap<>();
 
 
     private final float enemyStartX;
@@ -96,10 +97,7 @@ public class FightScreen extends ScreenAdapter {
     private float heroHitTimer;
 
     private final List<Popup> popups = new ArrayList<>();
-    private final Color[] enemyColors = {
-        new Color(0.75f, 0.30f, 0.30f, 1f), new Color(0.35f, 0.65f, 0.35f, 1f),
-        new Color(0.40f, 0.45f, 0.80f, 1f), new Color(0.80f, 0.65f, 0.25f, 1f)
-    };
+
 
     private State state;
     private float timer;
@@ -113,13 +111,14 @@ public class FightScreen extends ScreenAdapter {
     private boolean leaving;
 
     public FightScreen(Main game, Screen previous, Player player,
-                       List<Enemy> enemies, List<skill> skills, int goldReward, Runnable onWin) {
+                       List<Enemy> enemies, List<skill> skills, int goldReward, Item itemReward, Runnable onWin) {
         this.game = game;
         this.previous = previous;
         this.player = player;
         this.enemies = enemies;
         this.skills = skills == null ? new ArrayList<skill>() : skills;
         this.gold_reward = goldReward;
+        this.itemReward = itemReward;
         this.onWin = onWin;
         this.battle = new Battle(player, enemies);
 
@@ -133,6 +132,11 @@ public class FightScreen extends ScreenAdapter {
         enemyAlpha = new float[n];
         enemyHitTimer = new float[n];
         for (int i = 0; i < n; i++) {
+            String key = textureKey(enemies.get(i));
+            String path = "sprites/enemies/" + key + ".png";
+            if (!enemyTextures.containsKey(key) && Gdx.files.internal(path).exists()) {
+                enemyTextures.put(key, new Texture(Gdx.files.internal(path)));
+            }
             enemyMaxHealth[i] = Math.max(1, enemies.get(i).getHealth());
             enemyShownHealth[i] = enemies.get(i).getHealth();
             enemyAlpha[i] = 1f;
@@ -398,7 +402,14 @@ public class FightScreen extends ScreenAdapter {
         state = State.ENDING;
         timer = END_TIME;
         actingEnemy = -1;
-        message = battle.playerWon() ? "Victory! You won " + gold_reward + " gold." : "You were defeated...";
+        if (battle.playerWon()) {
+            message = "Victory! You won " + gold_reward + " gold.";
+            if (itemReward != null) {
+                message += " You found: " + itemReward.getName() + ".";
+            }
+        } else {
+            message = "You were defeated...";
+        }
     }
 
 
@@ -445,6 +456,30 @@ public class FightScreen extends ScreenAdapter {
         return enemyStartX + index * enemySpacing;
     }
 
+    private float[] enemyBox(int i) {
+        float x = enemyX(i);
+        float y = ENEMY_Y;
+        float w = ENEMY_W;
+        float h = ENEMY_H;
+
+        if (state == State.ENEMY_ACTION && i == actingEnemy && enemies.get(i).isAlive()) {
+            float l = lunge();
+            float grow = 1f + 0.25f * l;
+            x -= (w * grow - w) / 2f;
+            w *= grow;
+            h *= grow;
+            y -= 40f * l;
+        }
+        float shake = enemyHitTimer[i] > 0 ? MathUtils.sin(time * 70f) * 5f : 0f;
+        return new float[] { x + shake, y, w, h };
+    }
+
+    private String textureKey(Enemy enemy) {
+        return enemy.getName().toLowerCase().replace(" ", "_");
+    }
+
+
+
 
 
     @Override
@@ -474,17 +509,34 @@ public class FightScreen extends ScreenAdapter {
         batch.draw(CombatTexture, -20, -20, VW + 40, VH + 40);
         batch.end();
 
-
+        drawEnemySprites();
         drawShapes();
         drawTexts();
     }
+
+    private void drawEnemySprites() {
+        batch.begin();
+        for (int i = 0; i < enemies.size(); i++) {
+            float alpha = enemyAlpha[i];
+            if (alpha <= 0f) continue;
+
+            Texture tex = enemyTextures.get(textureKey(enemies.get(i)));
+            if (tex == null) continue;
+
+            float[] b = enemyBox(i);
+            boolean flash = enemyHitTimer[i] > 0 && ((int) (time * 25f)) % 2 == 0;
+            batch.setColor(1f, flash ? 0.3f : 1f, flash ? 0.3f : 1f, alpha);   // red blink when hit
+            batch.draw(tex, b[0], b[1], b[2], b[3]);
+        }
+        batch.setColor(1f, 1f, 1f, 1f);     // reset so nothing drawn later is tinted
+        batch.end();
+    }
+
 
     private void drawShapes() {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
 
         // background
-        Color top = new Color(0.12f, 0.10f, 0.20f, 1f);
-        Color bottom = new Color(0.03f, 0.03f, 0.06f, 1f);
         shapes.setColor(0.10f, 0.09f, 0.12f, 1f);
 
 
@@ -512,29 +564,6 @@ public class FightScreen extends ScreenAdapter {
         for (int i = 0; i < enemies.size(); i++) {
             float alpha = enemyAlpha[i];
             if (alpha <= 0f) continue;
-
-            float x = enemyX(i);
-            float y = ENEMY_Y;
-            float w = ENEMY_W;
-            float h = ENEMY_H;
-
-
-            if (state == State.ENEMY_ACTION && i == actingEnemy && enemies.get(i).isAlive()) {
-                float l = lunge();
-                float grow = 1f + 0.25f * l;
-                x -= (w * grow - w) / 2f;
-                w *= grow;
-                h *= grow;
-                y -= 40f * l;
-            }
-            float shake = enemyHitTimer[i] > 0 ? MathUtils.sin(time * 70f) * 5f : 0f;
-
-
-            Color c = enemyColors[i % enemyColors.length];
-            boolean flash = enemyHitTimer[i] > 0 && ((int) (time * 25f)) % 2 == 0;
-            shapes.setColor(flash ? 1f : c.r, flash ? 1f : c.g, flash ? 1f : c.b, alpha);
-            shapes.rect(x + shake, y, w, h);
-
 
             bar(enemyX(i), ENEMY_Y - 16, ENEMY_W, 8, enemyShownHealth[i], enemyMaxHealth[i],
                 new Color(0.9f, 0.3f, 0.3f, alpha));
@@ -678,6 +707,8 @@ public class FightScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        for (Texture t : enemyTextures.values()) t.dispose();
+        CombatTexture.dispose();
         shapes.dispose();
         batch.dispose();
         font.dispose();

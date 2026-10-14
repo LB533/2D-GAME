@@ -9,7 +9,7 @@ public class Armor extends Item {
         this.defense = defense;
     }
 
-    public int getDefense() {
+    public int getArmorDefense() {
         return defense;
     }
 }

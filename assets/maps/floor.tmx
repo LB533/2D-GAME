@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="22" nextobjectid="45">
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="24" nextobjectid="49">
+ <editorsettings>
+  <export target="floor.tmx" format="tmx"/>
+ </editorsettings>
  <tileset firstgid="1" source="../tilesets/dungeon_couloirs_preview.tsx"/>
  <tileset firstgid="1537" source="../tilesets/dungeon_tileset.tsx"/>
  <tileset firstgid="1555" source="../tilesets/dungeon_tileset(1).tsx"/>
@@ -17,7 +20,7 @@
     <property name="type" value="battle"/>
    </properties>
   </object>
-  <object id="32" name="battle crypt_guards" x="382" y="418" width="64" height="64">
+  <object id="32" name="battle crypt_guards" x="342" y="420" width="61" height="59">
    <properties>
     <property name="battle" value="crypt_guards"/>
     <property name="type" value="battle"/>
@@ -37,9 +40,25 @@
     <property name="type" value="random"/>
    </properties>
   </object>
-  <object id="44" x="74" y="706"/>
+  <object id="45" name="chest" x="422" y="456" width="23" height="21">
+   <properties>
+    <property name="random" value="chest"/>
+    <property name="type" value="random"/>
+   </properties>
+  </object>
+  <object id="47" name="spike_trap" x="443" y="539" width="38" height="29">
+   <properties>
+    <property name="random" value="spike_trap"/>
+    <property name="type" value="random"/>
+   </properties>
+  </object>
  </objectgroup>
+ <objectgroup id="23" name="Calque d'Objets 2"/>
  <layer id="6" name="Calque de Tuiles 1" width="30" height="20">
+  <properties>
+   <property name="random" value="spike_trap"/>
+   <property name="type" value="random"/>
+  </properties>
   <data encoding="csv">
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,

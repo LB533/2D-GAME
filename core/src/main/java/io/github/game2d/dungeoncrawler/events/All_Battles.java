@@ -4,6 +4,7 @@ import io.github.game2d.dungeoncrawler.entities.Enemies.Demon;
 import io.github.game2d.dungeoncrawler.entities.Enemies.Goblin;
 import io.github.game2d.dungeoncrawler.entities.Enemies.Skeleton;
 import io.github.game2d.dungeoncrawler.entities.Enemy;
+import io.github.game2d.dungeoncrawler.items.All_Items;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,9 +21,9 @@ public final class All_Battles {
     private static final Map<String, BattleDefinition> ALL = new HashMap<>();
 
     static {
-        register(new BattleDefinition("goblin_ambush", 10, GOBLIN, GOBLIN));
-        register(new BattleDefinition("crypt_guards", 15, SKELETON, SKELETON, GOBLIN));
-        register(new BattleDefinition("demon_boss", 60, DEMON));
+        register(new BattleDefinition("goblin_ambush", 10, All_Items::woodenClub, GOBLIN, GOBLIN));
+        register(new BattleDefinition("crypt_guards", 15, All_Items::leatherArmor, SKELETON, SKELETON, GOBLIN));
+        register(new BattleDefinition("demon_boss", 60,null, DEMON));
     }
 
     private All_Battles() { }
