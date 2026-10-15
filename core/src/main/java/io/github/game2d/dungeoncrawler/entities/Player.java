@@ -79,9 +79,8 @@ public class Player implements Combatant{
     @Override
     public int getDefense() {
         int bonus = 0;
-        if (armor != null) {
-            bonus = armor.getArmorDefense();
-        }
+        if (armor != null) bonus += armor.getArmorDefense();
+        if (shield != null) bonus += shield.getShieldDefense();
         return attack + bonus;
     }
 
@@ -170,6 +169,21 @@ public class Player implements Combatant{
         return "You don't know what this potion does.";
     }
 
+    public String drinkPotion(Potion potion) {
+        if (!inventory.containsItem(potion)) {
+            return "You don't have that potion.";
+        }
+        inventory.removeItem(potion);
+
+        if (potion.getType() == PotionType.HEALING) {
+            healDamage(potion.getAmount());
+            return "You recover " + (potion.getAmount()) + " health.";
+        } else {
+            takeDamage(potion.getAmount());
+            return "You feel sick. You lose " + potion.getAmount() + " health.";
+        }
+    }
+
     public void takeDamage(int amount) {
         health = Math.max(0, health - amount);
     }
@@ -200,6 +214,7 @@ public class Player implements Combatant{
 
     public void equipArmor (Armor armor) {
         if (!inventory.containsItem(armor)) return;
+        unequipArmor();
         this.armor = armor;
         inventory.removeItem(armor);
     }
@@ -212,6 +227,7 @@ public class Player implements Combatant{
 
     public void equipWeapon (Weapon weapon) {
         if (!inventory.containsItem(weapon)) return;
+        unequipWeapon();
         this.weapon = weapon;
         inventory.removeItem(weapon);
     }
@@ -224,6 +240,7 @@ public class Player implements Combatant{
 
     public void equipShield (Shield shield) {
         if (!inventory.containsItem(shield)) return;
+        unequipShield();
         this.shield = shield;
         inventory.removeItem(shield);
     }
