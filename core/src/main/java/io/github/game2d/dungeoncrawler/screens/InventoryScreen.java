@@ -111,7 +111,7 @@ public class InventoryScreen extends ScreenAdapter {
             info = player.getShield() == item ? "Equipped " + item.getName() + "." : "You can't use that.";
         } else if (item instanceof Potion) {
             // TODO: player.drink((Potion) item) once you have written it, then show its result in `info`
-            info = "Drinking is not implemented yet.";
+            info = player.drinkPotion((Potion) item);
         } else {
             info = "Nothing to do with this item.";
         }
