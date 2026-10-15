@@ -8,7 +8,7 @@ import io.github.game2d.dungeoncrawler.skills.allSkills;
 
 public class Mage {
     public static void applyStats(Player player) {
-        player.PlayersetStats("Mage", 6, 10, 2, 2, 2
+        player.PlayersetStats("Mage", 12, 10, 2, 2, 2
         );
     }
 

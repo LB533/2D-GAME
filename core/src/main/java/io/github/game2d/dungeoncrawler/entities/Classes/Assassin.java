@@ -7,7 +7,7 @@ import io.github.game2d.dungeoncrawler.skills.allSkills;
 
 public class Assassin {
     public static void applyStats(Player player) {
-        player.PlayersetStats("Assassin", 5, 3, 7, 2, 7
+        player.PlayersetStats("Assassin", 12, 6, 5, 2, 6
         );
     }
 

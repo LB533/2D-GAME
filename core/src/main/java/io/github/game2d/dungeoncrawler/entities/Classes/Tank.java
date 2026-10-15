@@ -7,7 +7,7 @@ public class Tank {
 
     public static void applyStats(Player player) {
         player.PlayersetStats("Tank",
-            12, 2,5,6,4
+            24, 6,5,4,4
         );
     }
 

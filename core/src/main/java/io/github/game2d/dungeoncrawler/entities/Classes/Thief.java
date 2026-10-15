@@ -5,7 +5,7 @@ import io.github.game2d.dungeoncrawler.entities.Player;
 public class Thief {
     public static void applyStats(Player player) {
         player.PlayersetStats("Thief",
-            5, 9, 2, 3, 8
+            12, 3, 4, 3, 8
         );
     }
 

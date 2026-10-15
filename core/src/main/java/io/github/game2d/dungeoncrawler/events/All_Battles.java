@@ -1,8 +1,6 @@
 package io.github.game2d.dungeoncrawler.events;
 
-import io.github.game2d.dungeoncrawler.entities.Enemies.Demon;
-import io.github.game2d.dungeoncrawler.entities.Enemies.Goblin;
-import io.github.game2d.dungeoncrawler.entities.Enemies.Skeleton;
+import io.github.game2d.dungeoncrawler.entities.Enemies.*;
 import io.github.game2d.dungeoncrawler.entities.Enemy;
 import io.github.game2d.dungeoncrawler.items.All_Items;
 
@@ -17,6 +15,12 @@ public final class All_Battles {
     public static final EnemyMaker GOBLIN   = maker(Goblin::applyStats);
     public static final EnemyMaker SKELETON = maker(Skeleton::applyStats);
     public static final EnemyMaker DEMON    = maker(Demon::applyStats);
+    public static final EnemyMaker VENOMOUS_FROG = maker(VenomousFrog::applyStats);
+    public static final EnemyMaker SNAKEMEN = maker(Snakemen::applyStats);
+    public static final EnemyMaker MEDUSA = maker(Medusa::applyStats);
+    public static final EnemyMaker ICE_GOLEM = maker(IceGolem::applyStats);
+    public static final EnemyMaker YETI = maker(Yeti::applyStats);
+    public static final EnemyMaker ICE_WYRM = maker(IceWyrm::applyStats);
 
     private static final Map<String, BattleDefinition> ALL = new HashMap<>();
 
@@ -24,6 +28,12 @@ public final class All_Battles {
         register(new BattleDefinition("goblin_ambush", 10, All_Items::woodenClub, GOBLIN, GOBLIN));
         register(new BattleDefinition("crypt_guards", 15, All_Items::leatherArmor, SKELETON, SKELETON, GOBLIN));
         register(new BattleDefinition("demon_boss", 60,null, DEMON));
+        register(new BattleDefinition("swamp_frogs", 20, All_Items::smallHealingPotion, VENOMOUS_FROG, VENOMOUS_FROG));
+        register(new BattleDefinition("snake_nest", 25, All_Items::chainmail, SNAKEMEN, SNAKEMEN));
+        register(new BattleDefinition("medusa_boss", 100, All_Items::steelAxe, MEDUSA));
+        register(new BattleDefinition("frozen_patrol", 25, All_Items::ironShield, ICE_GOLEM, ICE_GOLEM));
+        register(new BattleDefinition("yeti_den", 30, All_Items::largeHealingPotion, YETI, ICE_GOLEM));
+        register(new BattleDefinition("wyrm_boss", 100, All_Items::plateArmor, ICE_WYRM));
     }
 
     private All_Battles() { }

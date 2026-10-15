@@ -8,7 +8,7 @@ public class Shield extends Item {
         this.defense = defense;
     }
 
-    public int getDefense() {
+    public int getShieldDefense() {
         return defense;
     }
 }

@@ -8,7 +8,7 @@ import io.github.game2d.dungeoncrawler.skills.allSkills;
 public class Priest {
     public static void applyStats(Player player) {
         player.PlayersetStats("Priest",
-            10, 5, 3,3,3
+            20, 6, 3,3,3
         );
     }
 
