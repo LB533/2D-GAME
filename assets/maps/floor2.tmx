@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="5">
+ <editorsettings>
+  <export target="floor2.tmx" format="tmx"/>
+ </editorsettings>
  <tileset firstgid="1" source="../tilesets/Planche de sprites pixel art de donjon.tsx"/>
  <tileset firstgid="1505" source="../tilesets/dungeon_couloirs_preview.tsx"/>
  <tileset firstgid="3041" source="../tilesets/dungeon_tileset(1).tsx"/>
@@ -127,5 +130,12 @@
  </layer>
  <objectgroup id="11" name="events">
   <object id="1" name="start" x="194.167" y="100.333" width="29" height="27.3333"/>
+  <object id="4" name="sorti_map2" x="818.667" y="380" width="76" height="73.3333">
+   <properties>
+    <property name="map" value="maps/floor3.tmx"/>
+    <property name="spawn" value="start"/>
+    <property name="type" value="exit"/>
+   </properties>
+  </object>
  </objectgroup>
 </map>
