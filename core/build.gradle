@@ -1,3 +1,5 @@
+apply plugin: 'jacoco'                                   // added
+
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
@@ -7,8 +9,33 @@ dependencies {
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'              // added
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'             // added
 }
 
 jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// ---------- tests and coverage (added) ----------
+test {
+  useJUnitPlatform()
+  finalizedBy jacocoTestReport          // the report is built after every test run
+}
+
+jacoco {
+  toolVersion = '0.8.12'
+}
+
+jacocoTestReport {
+  dependsOn test
+  reports {
+    html.required = true
+    xml.required = true
+  }
+  // the screens need an OpenGL window, so they can't be unit tested
+  classDirectories.setFrom(files(classDirectories.files.collect {
+    fileTree(dir: it, exclude: ['**/screens/**', '**/Main*'])
+  }))
 }

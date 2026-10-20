@@ -89,7 +89,7 @@ public class GameScreen implements Screen {
         int tileH = map.getProperties().get("tileheight", Integer.class);
         mapWidth = tilesX * tileW;
         mapHeight = tilesY * tileH;
-        size = tileW * 0.8f;
+        size = tileW * 0.5f;
 
         camera = new OrthographicCamera();
         viewport = new FitViewport(VIEW_W, VIEW_H, camera);
