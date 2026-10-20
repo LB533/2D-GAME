@@ -81,7 +81,7 @@ public class Player implements Combatant{
         int bonus = 0;
         if (armor != null) bonus += armor.getArmorDefense();
         if (shield != null) bonus += shield.getShieldDefense();
-        return attack + bonus;
+        return defense + bonus;
     }
 
     @Override
