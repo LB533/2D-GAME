@@ -1,6 +1,6 @@
 package io.github.game2d.dungeoncrawler.items;
 
-
+/** Catalog of every item, one factory method per item. Each call returns a new object. */
 public final class All_Items {
 
     private All_Items() { }

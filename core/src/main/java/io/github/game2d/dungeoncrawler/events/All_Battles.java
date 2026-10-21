@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-
+/** Catalog of every {@link BattleDefinition}, looked up by id (for example {@code All_Battles.get("goblin_ambush")}). */
 public final class All_Battles {
 
 

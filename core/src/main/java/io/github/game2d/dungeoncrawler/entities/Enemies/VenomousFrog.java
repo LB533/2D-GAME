@@ -5,7 +5,7 @@ public class VenomousFrog {
     public static void applyStats(Enemy enemy) {
         enemy.EnemysetStats("Venomous Frog",
             5, //health
-            4, //attack
+            8, //attack
             1, //defense
             5 //initiative
         );

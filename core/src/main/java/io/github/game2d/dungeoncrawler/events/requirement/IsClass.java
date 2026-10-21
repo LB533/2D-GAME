@@ -2,6 +2,7 @@ package io.github.game2d.dungeoncrawler.events.requirement;
 
 import io.github.game2d.dungeoncrawler.entities.Player;
 
+/** Requirement: the player must be of a given class, for example "Thief". */
 public class IsClass implements Requirement {
     private final String className;
 

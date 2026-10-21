@@ -1,5 +1,6 @@
 package io.github.game2d.dungeoncrawler.items;
 
+/** A rope item. Useful for reaching ledges. */
 public class Rope extends Item{
     private boolean access;
 

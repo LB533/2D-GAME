@@ -1,5 +1,6 @@
 package io.github.game2d.dungeoncrawler.items;
 
+/** Armor that adds defense when equipped. */
 public class Armor extends Item {
 
     private int defense;

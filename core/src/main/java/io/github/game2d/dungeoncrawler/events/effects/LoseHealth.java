@@ -2,6 +2,7 @@ package io.github.game2d.dungeoncrawler.events.effects;
 
 import io.github.game2d.dungeoncrawler.entities.Player;
 
+/** Damages the player. */
 public class LoseHealth  implements Effect{
         private final int amount;
         public LoseHealth(int amount) {
