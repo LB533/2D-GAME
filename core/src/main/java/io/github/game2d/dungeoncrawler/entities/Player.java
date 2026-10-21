@@ -7,6 +7,14 @@ import io.github.game2d.dungeoncrawler.skills.skill;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The hero controlled by the person playing.
+ * <p>
+ * Holds the base stats, current health and magick, the chosen class name, learned skills,
+ * three equipment slots (weapon, armor, shield), the bag of carried items and gold.
+ * Attack and defense are <em>derived</em>: base stat plus the bonus of whatever is equipped.
+ * Equipping moves an item out of the bag and unequipping puts it back, so no item is ever lost.
+ */
 public class Player implements Combatant{
 
     private float x;
@@ -35,6 +43,17 @@ public class Player implements Combatant{
         this.y = y;
     }
 
+    /**
+     * Sets the base stats and fills health and magick to their maximum.
+     * Called by the class files ({@code Tank.applyStats}, etc.) when a game starts.
+     *
+     * @param name       display name, usually the class name
+     * @param maxHealth  maximum and starting health
+     * @param maxMagick  maximum and starting magick
+     * @param attack     base attack, before weapon bonus
+     * @param defense    base defense, before armor and shield bonus
+     * @param initiative decides who acts first in a battle
+     */
     public void PlayersetStats(
         String name,
         int maxHealth,
@@ -67,6 +86,7 @@ public class Player implements Combatant{
         return maxHealth;
     }
 
+    /** @return base attack plus the damage of the equipped weapon (if any) */
     @Override
     public int getAttack() {
         int bonus = 0;
@@ -76,6 +96,7 @@ public class Player implements Combatant{
         return attack + bonus;
     }
 
+    /** @return base defense plus the defense of the equipped armor and shield (if any) */
     @Override
     public int getDefense() {
         int bonus = 0;
@@ -112,6 +133,14 @@ public class Player implements Combatant{
         this.playerClass = playerCLass;
     }
 
+    /**
+     * Class-specific name for a potion. Mages recognise healing and poison, priests only healing,
+     * assassins only poison; everyone else sees "Unknown Potion".
+     *
+     * @param potion the potion to name
+     * @return the display name
+     * @throws NullPointerException if no player class has been set yet
+     */
     public String getPotionName(Potion potion) {
 
         if (playerClass.equals("Mage")) {
@@ -139,6 +168,11 @@ public class Player implements Combatant{
         return "Unknown Potion";
     }
 
+    /**
+     * Class-specific description of a potion, following the same rules as {@link #getPotionName}.
+     *
+     * @throws NullPointerException if no player class has been set yet
+     */
     public String getPotionDescription(Potion potion) {
 
         if (playerClass.equals("Mage")) {
@@ -169,6 +203,13 @@ public class Player implements Combatant{
         return "You don't know what this potion does.";
     }
 
+    /**
+     * Drinks a potion from the bag. Healing potions restore health (up to the maximum),
+     * poison potions deal damage. The potion is used up.
+     *
+     * @param potion the potion to drink
+     * @return a message describing what happened, or "You don't have that potion." if it is not in the bag
+     */
     public String drinkPotion(Potion potion) {
         if (!inventory.containsItem(potion)) {
             return "You don't have that potion.";
@@ -184,26 +225,53 @@ public class Player implements Combatant{
         }
     }
 
+    /** Lowers health by {@code amount}; health never drops below 0. */
     public void takeDamage(int amount) {
         health = Math.max(0, health - amount);
     }
 
+    /** Subtracts {@code cost} from magick. Does not check for a negative result, callers must check first. */
     public void spendMagick(int cost) { magick = (magick - cost); }
 
     public void addGold(int amount) { gold = (gold + amount) ; }
 
     public int getGold() { return gold ;}
 
+    /** @return true while health is above 0 */
     public boolean isAlive() {
         return health > 0;
     }
 
+    /** Raises health by {@code amount}, capped at the maximum. Has no effect on a dead player. */
     public void healDamage(int amount) {
         if (!isAlive()) return;
         health = Math.max(0, health + amount);
         if (health > maxHealth){
             health = maxHealth;
         }
+    }
+
+    public void gainMagick(int amount) {
+        if (!isAlive()) return;
+        magick = Math.max(0, magick + amount);
+        if (magick > maxMagick){
+            magick = maxMagick;
+        }
+    }
+
+    public void bonusAttack(int amount) {
+        if (!isAlive()) return;
+        attack = Math.max(0, attack + amount);
+    }
+
+    public void bonusDefense(int amount) {
+        if (!isAlive()) return;
+        defense = Math.max(0, defense + amount);
+    }
+
+    public void bonusInitiative (int amount) {
+        if (!isAlive()) return;
+        initiative = Math.max(0, initiative + amount);
     }
 
     public Armor getArmor() { return armor;}
@@ -225,6 +293,11 @@ public class Player implements Combatant{
         this.armor = null;
     }
 
+    /**
+     * Equips a weapon from the bag. A weapon already equipped goes back to the bag.
+     * Does nothing if the weapon is not in the bag. {@code equipArmor} and {@code equipShield}
+     * work the same way for their slots.
+     */
     public void equipWeapon (Weapon weapon) {
         if (!inventory.containsItem(weapon)) return;
         unequipWeapon();
@@ -232,6 +305,7 @@ public class Player implements Combatant{
         inventory.removeItem(weapon);
     }
 
+    /** Moves the equipped weapon back to the bag. Does nothing if the slot is empty. */
     public void unequipWeapon () {
         if (weapon == null) return;
         inventory.addItem(weapon);

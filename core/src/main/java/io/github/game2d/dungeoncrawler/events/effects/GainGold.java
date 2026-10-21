@@ -2,6 +2,7 @@ package io.github.game2d.dungeoncrawler.events.effects;
 
 import io.github.game2d.dungeoncrawler.entities.Player;
 
+/** Gives the player gold. */
 public class GainGold implements Effect {
 
         private final int amount;

@@ -1,5 +1,6 @@
 package io.github.game2d.dungeoncrawler.items;
 
+/** A potion with a {@link PotionType} and an amount: health restored or damage taken. */
 public class Potion extends Item {
 
     private PotionType type;

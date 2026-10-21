@@ -11,7 +11,16 @@ import java.util.List;
 
 
 
-
+/**
+ * One turn-based fight between the player and a group of enemies.
+ * <p>
+ * Flow: the fighter with the highest initiative goes first (the player wins ties). On the
+ * player's turn call {@link #playerAttack} or {@link #playerSkill}; this ends the turn and the
+ * enemies then act one at a time through {@link #enemyAct} (or all at once with {@link #enemyPhase}).
+ * Every action is written to the {@link #getLog() log}. The battle is over when the player or all enemies are dead.
+ * <p>
+ * Damage is {@code max(1, attack - defense)}, so every hit does at least 1.
+ */
 public class Battle {
 
     private final Player player;
@@ -41,7 +50,12 @@ public class Battle {
     }
 
 
-
+    /**
+     * Attacks one enemy with the player's attack.
+     *
+     * @param target the enemy to hit
+     * @return the damage dealt, or 0 if it is not the player's turn, the battle is over or the target is dead
+     */
     public int playerAttack(Enemy target) {
         if (isOver() || !playerTurn || !target.isAlive()) return 0;
 
@@ -53,6 +67,14 @@ public class Battle {
         return damage;
     }
 
+    /**
+     * Uses a skill. {@code SELF} skills heal the player, {@code ENEMY} skills hit one target and
+     * {@code ALL_ENEMY} skills hit every living enemy. Costs magick and ends the turn.
+     *
+     * @param ability the skill to use
+     * @param target  the enemy to hit; ignored for SELF and ALL_ENEMY, must be a living enemy of this battle for ENEMY
+     * @return the skill's amount, or 0 if nothing happened (wrong turn, not enough magick or invalid target)
+     */
     public int playerSkill(skill ability, Combatant target) {
         if (isOver() || !playerTurn) return 0;
         if (player.getMagick() < ability.getCost()) return 0;
@@ -96,7 +118,11 @@ public class Battle {
     }
 
 
-
+    /**
+     * Lets the next living enemy attack the player. When the last enemy has acted, the turn returns to the player.
+     *
+     * @return the damage dealt, or 0 if it is the player's turn or the battle is over
+     */
     public int enemyAct() {
         if (isOver() || playerTurn) return 0;
 
@@ -120,7 +146,7 @@ public class Battle {
         return damage;
     }
 
-
+    /** Runs {@link #enemyAct} until it is the player's turn again or the battle ends. */
     public void enemyPhase() {
         while (!playerTurn && !isOver()) enemyAct();
     }
@@ -136,11 +162,13 @@ public class Battle {
 
 
     public boolean isPlayerTurn() { return playerTurn; }
+    /** @return true when the player or every enemy is dead */
     public boolean isOver() { return !player.isAlive() || !anyEnemyAlive(); }
+    /** @return true when the player is alive and every enemy is dead */
     public boolean playerWon() { return player.isAlive() && !anyEnemyAlive(); }
     public List<String> getLog() { return log; }
 
-
+    /** @return index of the enemy that acted last, or -1 if none has yet (used to animate it) */
     public int getLastActor() { return lastActor; }
 
     private boolean anyEnemyAlive() {
