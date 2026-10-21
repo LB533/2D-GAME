@@ -9,7 +9,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-
+/**
+ * Recipe for one fight: which enemies, how much gold and what item reward.
+ * <p>
+ * Enemies and the item reward are produced by makers, so each fight gets fresh objects.
+ */
 public class BattleDefinition {
     private final String battleId;
     private final List<EnemyMaker> makers;
@@ -23,7 +27,7 @@ public class BattleDefinition {
         this.makers = Collections.unmodifiableList(Arrays.asList(makers));
     }
 
-
+    /** @return a fresh list of enemies, one per maker */
     public List<Enemy> createEnemies() {
         List<Enemy> enemies = new ArrayList<>();
         for (EnemyMaker maker : makers) {
@@ -32,6 +36,7 @@ public class BattleDefinition {
         return enemies;
     }
 
+    /** @return a new reward item, or {@code null} if this battle gives none */
     public Item createItemReward() {
         return itemReward == null ? null : itemReward.create();
     }

@@ -30,6 +30,7 @@
   <object id="42" name="sorti_map2" x="894.167" y="194.167" width="69" height="61">
    <properties>
     <property name="map" value="maps/floor2.tmx"/>
+    <property name="music" value="audio/floor2.mp3"/>
     <property name="spawn" value="start"/>
     <property name="type" value="exit"/>
    </properties>

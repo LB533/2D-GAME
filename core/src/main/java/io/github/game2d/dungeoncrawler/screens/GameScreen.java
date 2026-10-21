@@ -30,10 +30,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.badlogic.gdx.audio.Music;
 
 
 public class GameScreen implements Screen {
 
+    private String backgroundMusic;
+    private Music bgMusic;
     private final String mapFile;
     private static final float VIEW_W = 640f;
     private static final float VIEW_H = 360f;
@@ -69,11 +72,17 @@ public class GameScreen implements Screen {
     private RectangleMapObject lastEvent;
     private final Set<RectangleMapObject> triggeredEvents = new HashSet<>();
 
-    public GameScreen(Main game, Player player, String mapFile, String spawnName) {
+    public GameScreen(Main game, Player player, String mapFile, String spawnName, String backgroundMusic) {
         this.game = game;
         this.player = player;
         this.mapFile = mapFile;
         this.spawnName = spawnName;
+        this.backgroundMusic = backgroundMusic;
+
+        bgMusic = Gdx.audio.newMusic(Gdx.files.internal(backgroundMusic));
+
+        bgMusic.setLooping(true); // Loops continuously while the screen runs
+        bgMusic.setVolume(0.5f);
 
 
         map = new TmxMapLoader().load(mapFile);
@@ -89,7 +98,7 @@ public class GameScreen implements Screen {
         int tileH = map.getProperties().get("tileheight", Integer.class);
         mapWidth = tilesX * tileW;
         mapHeight = tilesY * tileH;
-        size = tileW * 0.5f;
+        size = tileW * 0.1f;
 
         camera = new OrthographicCamera();
         viewport = new FitViewport(VIEW_W, VIEW_H, camera);
@@ -230,14 +239,35 @@ public class GameScreen implements Screen {
 
                 String nextSpawn = touching.getProperties().get("spawn", "start", String.class);
 
+                String nextMusic = touching.getProperties().get("music", "", String.class);
+
                 if (nextMap.isEmpty()) {
                     Gdx.app.error("event", "Exit has no 'map' property");
                     return;
                 }
 
+                if (!nextMusic.isEmpty() && !nextMusic.equals(this.backgroundMusic)) {
+
+                    // 3. On coupe et on libère proprement l'ancienne musique
+                    if (this.bgMusic != null) {
+                        this.bgMusic.stop();
+                        this.bgMusic.dispose();
+                    }
+
+                    // 4. On met à jour le chemin et on charge la nouvelle piste
+                    this.backgroundMusic = nextMusic;
+                    this.bgMusic = Gdx.audio.newMusic(Gdx.files.internal(nextMusic));
+
+                    // 5. On configure et on lance la lecture
+                    this.bgMusic.setLooping(true);
+                    this.bgMusic.play();
+                }
+
                 game.setScreen(
-                    new GameScreen(game, player, nextMap, nextSpawn)
+                    new GameScreen(game, player, nextMap, nextSpawn, backgroundMusic)
                 );
+
+                player.gainMagick(100);
 
                 dispose();
                 return;
@@ -302,22 +332,33 @@ public class GameScreen implements Screen {
     public void show() {
         //batch = new SpriteBatch();
         Gdx.input.setInputProcessor(null);
+        bgMusic.play();
     }
 
     @Override
     public void hide() {
+        {
+            bgMusic.stop();
+        }
     }
 
     @Override
     public void pause() {
+        if (bgMusic.isPlaying()) {
+            bgMusic.pause();
+        }
     }
 
     @Override
     public void resume() {
+        if (!bgMusic.isPlaying()) {
+            bgMusic.play();
+        }
     }
 
     @Override
     public void dispose() {
+        bgMusic.dispose();
         TankTexture.dispose();
         MageTexture.dispose();
         AssassinTexture.dispose();

@@ -6,6 +6,9 @@ import io.github.game2d.dungeoncrawler.events.choices.Choice;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A story encounter shown when the player steps on an event tile: a title, a description and a list of {@link Choice}s.
+ */
 public class Event {
         String Id;
         String title;

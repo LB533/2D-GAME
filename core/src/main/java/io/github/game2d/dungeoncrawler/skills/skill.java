@@ -1,5 +1,10 @@
 package io.github.game2d.dungeoncrawler.skills;
 
+/**
+ * A skill the player can use in battle, costing magick.
+ * <p>
+ * {@code amount} is damage for {@code ENEMY} and {@code ALL_ENEMY} skills and healing for {@code SELF} skills.
+ */
 public class skill {
     private String name;
     private int cost;

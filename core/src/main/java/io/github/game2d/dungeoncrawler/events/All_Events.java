@@ -1,10 +1,7 @@
 package io.github.game2d.dungeoncrawler.events;
 
 import io.github.game2d.dungeoncrawler.events.choices.Choice;
-import io.github.game2d.dungeoncrawler.events.effects.Effect;
-import io.github.game2d.dungeoncrawler.events.effects.GainGold;
-import io.github.game2d.dungeoncrawler.events.effects.GainHealth;
-import io.github.game2d.dungeoncrawler.events.effects.LoseHealth;
+import io.github.game2d.dungeoncrawler.events.effects.*;
 import io.github.game2d.dungeoncrawler.events.outcome.Outcome;
 import io.github.game2d.dungeoncrawler.events.requirement.IsClass;
 
@@ -12,7 +9,12 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-
+/**
+ * Catalog of every {@link Event}, looked up by id (for example {@code All_Events.get("chest")}).
+ * <p>
+ * Events are registered once when the class loads. Ids must be unique, or loading fails
+ * with an {@link IllegalStateException}. Unknown ids throw {@link IllegalArgumentException}.
+ */
 public class All_Events {
 
 
@@ -24,15 +26,15 @@ public class All_Events {
             new Choice("Take the offering", null,
                 new Outcome("As you go to pocket the coins, you feel a sharp pain in your chest. The coins seem to turn to dust.", Arrays.<Effect>asList(new LoseHealth(5)))),
             new Choice("Pray at the altar", null,
-                new Outcome("You feel lighter as you pray your sorrows away, and regain a bit of vitality.", Arrays.<Effect>asList(new GainHealth(5)))),
+                new Outcome("You feel lighter as you pray your sorrows away, and regain a bit of vitality. Your mind feels clearer, too.", Arrays.<Effect>asList(new GainHealth(5), new GainMagick(2)))),
             new Choice("Leave it alone", null,
                 new Outcome("You walk away.", Arrays.<Effect>asList()))
         )));
-       register(new Event("spike_trap", "Spike Trap", "As you walk down the hallway, you feel your feet slowly sink into the ground, then you hear a click.", Arrays.asList(
+        register(new Event("spike_trap", "Spike Trap", "As you walk down the hallway, you feel your feet slowly sink into the ground, then you hear a click.", Arrays.asList(
             new Choice("Try to brace for impact", null,
-                new Outcome("The spike hits you in the chest, you are in great pain.", Arrays.<Effect>asList(new LoseHealth(3)))),
+                new Outcome("The spike hits you in the chest, you are in great pain. You grit your teeth, and your body hardens a little.", Arrays.<Effect>asList(new LoseHealth(3), new GainDefense(1)))),
             new Choice("Disarm the trap", new IsClass("Thief") ,
-                new Outcome("You keep your foot on the pressure plate, and slowly work your way to the mechanism, successfully disarming it", Arrays.<Effect>asList()))
+                new Outcome("You keep your foot on the pressure plate, and slowly work your way to the mechanism, successfully disarming it. Staying that still sharpens your reflexes.", Arrays.<Effect>asList(new GainInitiative(1))))
         )));
         register(new Event("chest", "Locked Chest", "Having dispatched the monsters guarding it, you see a chest in front of you, seemingly waiting for your arrival.", Arrays.asList(
             new Choice("Open the chest", null,
@@ -48,21 +50,21 @@ public class All_Events {
             new Choice("Search the bottom", null,
                 new Outcome("You plunge your arm into the slime and pull out a few coins. Your skin burns where the water touched it.", Arrays.<Effect>asList(new GainGold(15), new LoseHealth(2)))),
             new Choice("Purify the water", new IsClass("Priest"),
-                new Outcome("A short prayer turns the spring clear. You drink, and feel restored.", Arrays.<Effect>asList(new GainHealth(8)))),
+                new Outcome("A short prayer turns the spring clear. You drink, and feel restored, with your focus renewed.", Arrays.<Effect>asList(new GainHealth(8), new GainMagick(2)))),
             new Choice("Walk past", null,
                 new Outcome("You hold your breath and move on.", Arrays.<Effect>asList()))
         )));
         register(new Event("glowing_mushrooms", "Glowing Mushrooms", "A cluster of pale mushrooms glows in the corner, pulsing like a slow heartbeat.", Arrays.asList(
             new Choice("Eat one", null,
-                new Outcome("It is chewy and bitter. Moments later, the room starts to spin.", Arrays.<Effect>asList(new LoseHealth(4)))),
+                new Outcome("It is chewy and bitter. Moments later, the room starts to spin, and your fingertips tingle with strange energy.", Arrays.<Effect>asList(new LoseHealth(4), new GainMagick(3)))),
             new Choice("Pick them with a cloth", null,
                 new Outcome("You wrap them carefully. Someone in town will pay well for these.", Arrays.<Effect>asList(new GainGold(12)))),
             new Choice("Burn them", new IsClass("Mage"),
-                new Outcome("The flames eat the mushrooms and leave glittering crystals in the ashes.", Arrays.<Effect>asList(new GainGold(20))))
+                new Outcome("The flames eat the mushrooms and leave glittering crystals in the ashes. You feel the leftover magick settle into you.", Arrays.<Effect>asList(new GainGold(20), new GainMagick(2))))
         )));
         register(new Event("spore_cloud", "Spore Cloud", "A thick yellow cloud fills the corridor. Something metallic glints in the middle of it.", Arrays.asList(
             new Choice("Run through it", null,
-                new Outcome("You sprint through with your sleeve over your mouth, coughing the whole way.", Arrays.<Effect>asList(new LoseHealth(2)))),
+                new Outcome("You sprint through with your sleeve over your mouth, coughing the whole way. You come out faster than you went in.", Arrays.<Effect>asList(new LoseHealth(2), new GainInitiative(1)))),
             new Choice("Wade in and grab the glint", null,
                 new Outcome("You find a purse in the haze. Your lungs burn by the time you get out.", Arrays.<Effect>asList(new GainGold(20), new LoseHealth(5)))),
             new Choice("Blow the cloud away", new IsClass("Mage"),
@@ -72,9 +74,9 @@ public class All_Events {
             new Choice("Loot the body", null,
                 new Outcome("You take his gold. The ring on his finger was coated in poison, and you feel it in your hand.", Arrays.<Effect>asList(new GainGold(20), new LoseHealth(4)))),
             new Choice("Check his pockets carefully", new IsClass("Thief"),
-                new Outcome("You spot the poisoned needle in time and slip it out of the way before taking his gold.", Arrays.<Effect>asList(new GainGold(20)))),
+                new Outcome("You spot the poisoned needle in time and slip it out of the way before taking his gold. Next time, you will be even quicker.", Arrays.<Effect>asList(new GainGold(20), new GainInitiative(1)))),
             new Choice("Say a prayer for him", new IsClass("Priest"),
-                new Outcome("You kneel beside him. A calm warmth settles over you.", Arrays.<Effect>asList(new GainHealth(6)))),
+                new Outcome("You kneel beside him. A calm warmth settles over you, like a shield.", Arrays.<Effect>asList(new GainHealth(6), new GainDefense(1)))),
             new Choice("Leave him in peace", null,
                 new Outcome("You nod to him and walk on.", Arrays.<Effect>asList()))
         )));
@@ -86,13 +88,13 @@ public class All_Events {
             new Choice("Take the long way around", null,
                 new Outcome("It costs you time, but you stay dry.", Arrays.<Effect>asList())),
             new Choice("Slide across lightly", new IsClass("Assassin"),
-                new Outcome("You glide over the ice without a sound and find a small frozen chest on the far side.", Arrays.<Effect>asList(new GainGold(15))))
+                new Outcome("You glide over the ice without a sound and find a small frozen chest on the far side. Moving that lightly makes you feel quicker.", Arrays.<Effect>asList(new GainGold(15), new GainInitiative(1))))
         )));
         register(new Event("frozen_fountain", "Frozen Fountain", "A fountain stands frozen mid-spray, coins glittering inside the ice.", Arrays.asList(
             new Choice("Chip out the coins", null,
                 new Outcome("It takes a while, and your fingers go numb, but you free a few coins.", Arrays.<Effect>asList(new GainGold(10)))),
             new Choice("Melt the ice", new IsClass("Mage"),
-                new Outcome("The ice melts, and the clear water that spills out is warm and soothing. You drink, and feel better.", Arrays.<Effect>asList(new GainHealth(8)))),
+                new Outcome("The ice melts, and the clear water that spills out is warm and soothing. You drink, and feel better, with magick humming in your veins.", Arrays.<Effect>asList(new GainHealth(8), new GainMagick(2)))),
             new Choice("Leave it alone", null,
                 new Outcome("You admire the frozen spray for a moment and move on.", Arrays.<Effect>asList()))
         )));
@@ -100,7 +102,7 @@ public class All_Events {
             new Choice("Dash under them", null,
                 new Outcome("You make it across, but one icicle clips your shoulder.", Arrays.<Effect>asList(new LoseHealth(3)))),
             new Choice("Raise your shield and walk", new IsClass("Tank"),
-                new Outcome("Ice hammers against your shield, and you walk through without a scratch.", Arrays.<Effect>asList())),
+                new Outcome("Ice hammers against your shield, and you walk through without a scratch. You learn how to angle it better.", Arrays.<Effect>asList(new GainDefense(1)))),
             new Choice("Back away slowly", null,
                 new Outcome("You find another path, but the cold slowly gets to you.", Arrays.<Effect>asList(new LoseHealth(1))))
         )));
@@ -127,7 +129,7 @@ public class All_Events {
             new Choice("Pull the lid open", null,
                 new Outcome("The lid snaps off and spores puff into the air. You cough, but you find a handful of coins inside.", Arrays.<Effect>asList(new GainGold(8), new LoseHealth(2)))),
             new Choice("Smash it open", new IsClass("Tank"),
-                new Outcome("One heavy blow splits the chest in half. You pick the gold out of the splinters, untouched by the spores.", Arrays.<Effect>asList(new GainGold(20)))),
+                new Outcome("One heavy blow splits the chest in half. You pick the gold out of the splinters, untouched by the spores, and feel stronger for it.", Arrays.<Effect>asList(new GainGold(20), new GainStrength(1)))),
             new Choice("Leave it", null,
                 new Outcome("Some things are better left alone. You walk on.", Arrays.<Effect>asList()))
         )));
@@ -139,7 +141,7 @@ public class All_Events {
             new Choice("Drop low and crawl", null,
                 new Outcome("You stay below the holes. A single dart grazes your back as you pass.", Arrays.<Effect>asList(new LoseHealth(1)))),
             new Choice("Disarm the trap", new IsClass("Thief"),
-                new Outcome("You find the loaded mechanism, jam it with a bit of wire and move on. The wall stays silent.", Arrays.<Effect>asList()))
+                new Outcome("You find the loaded mechanism, jam it with a bit of wire and move on. The wall stays silent, and you feel sharper for it.", Arrays.<Effect>asList(new GainInitiative(1))))
         )));
         register(new Event("gas_vent", "Gas Vent", "A hiss starts somewhere under the floor. A pale green mist begins to leak from a vent ahead.", Arrays.asList(
             new Choice("Hold your breath and run", null,
@@ -173,7 +175,7 @@ public class All_Events {
             new Choice("Jump back", null,
                 new Outcome("Spikes of ice shoot up from the floor. One catches your leg before you get away.", Arrays.<Effect>asList(new LoseHealth(5)))),
             new Choice("Brace with your shield", new IsClass("Tank"),
-                new Outcome("The spikes hit your shield with a crash. You are pushed back, but only bruised.", Arrays.<Effect>asList(new LoseHealth(1)))),
+                new Outcome("The spikes hit your shield with a crash. You are pushed back, but only bruised, and the shield feels more natural in your hand.", Arrays.<Effect>asList(new LoseHealth(1), new GainDefense(1)))),
             new Choice("Disarm the trap", new IsClass("Thief"),
                 new Outcome("You carefully brush away the snow and find the plate. You wedge it in place, and the spikes stay buried.", Arrays.<Effect>asList()))
         )));
@@ -183,7 +185,7 @@ public class All_Events {
             new Choice("Tiptoe past", null,
                 new Outcome("Every step is a gamble. A small slide of snow hits your head and shoulders, but nothing worse.", Arrays.<Effect>asList(new LoseHealth(2)))),
             new Choice("Melt the snow before it falls", new IsClass("Mage"),
-                new Outcome("A burst of heat turns the ledge to harmless water, and you walk through the drips.", Arrays.<Effect>asList()))
+                new Outcome("A burst of heat turns the ledge to harmless water, and you walk through the drips. The spell leaves you feeling more attuned.", Arrays.<Effect>asList(new GainMagick(2))))
         )));
 
 

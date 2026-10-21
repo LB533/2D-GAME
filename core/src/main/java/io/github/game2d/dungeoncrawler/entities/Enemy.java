@@ -1,5 +1,10 @@
 package io.github.game2d.dungeoncrawler.entities;
 
+/**
+ * A monster fought in a {@link io.github.game2d.dungeoncrawler.events.Battle}:.
+ * <p>
+ * Stats are filled in by the classes in {@code entities.Enemies} through {@link #EnemysetStats}.
+ */
 public class Enemy implements Combatant {
     private float x;
     private float y;
@@ -16,6 +21,7 @@ public class Enemy implements Combatant {
 
     }
 
+    /** Sets name and stats. Health starts at the given value. */
     public void EnemysetStats(
         String name,
         int health,
@@ -54,6 +60,7 @@ public class Enemy implements Combatant {
         return initiative;
     }
 
+    /** Lowers health by {@code damage}; never below 0. */
     public void takeDamage(int damage) {
         health = Math.max(0, health - damage);
     }

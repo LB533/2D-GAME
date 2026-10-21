@@ -93,7 +93,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Tank.applyStats(player);
                 Tank.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start", "audio/floor.mp3"));
             }
         });
 
@@ -105,7 +105,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Mage.applyStats(player);
                 Mage.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start", "audio/floor.mp3"));
             }
         });
 
@@ -117,7 +117,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Thief.applyStats(player);
                 Thief.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start", "audio/floor.mp3"));
             }
         });
 
@@ -129,7 +129,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Priest.applyStats(player);
                 Priest.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start", "audio/floor.mp3"));
             }
         });
 
@@ -141,7 +141,7 @@ public class CharacterSelectScreen implements Screen {
                 Player player = new Player(100, 100);
                 Assassin.applyStats(player);
                 Assassin.applyPlayerClass(player);
-                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start"));
+                game.setScreen(new GameScreen(game, player, "maps/floor.tmx", "start", "audio/floor.mp3"));
             }
         });
     }

@@ -211,6 +211,7 @@ public class InventoryScreen extends ScreenAdapter {
         font.draw(batch, "Details", DETAIL_X + 20, DETAIL_Y + DETAIL_H - 14);
 
         if (!items.isEmpty()) {
+            cursor = Math.max(0, Math.min(cursor, items.size() - 1));
             Item selected = items.get(cursor);
             font.getData().setScale(1.3f);
             font.setColor(Color.YELLOW);
