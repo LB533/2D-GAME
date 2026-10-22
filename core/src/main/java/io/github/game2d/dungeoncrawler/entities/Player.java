@@ -233,6 +233,7 @@ public class Player implements Combatant{
     /** Subtracts {@code cost} from magick. Does not check for a negative result, callers must check first. */
     public void spendMagick(int cost) { magick = (magick - cost); }
 
+    /** Adds gold by {@code amount}; */
     public void addGold(int amount) { gold = (gold + amount) ; }
 
     public int getGold() { return gold ;}
@@ -251,6 +252,7 @@ public class Player implements Combatant{
         }
     }
 
+    /** Recovers magick by {@code amount}, capped at the maximum. Has no effect on a dead player. */
     public void gainMagick(int amount) {
         if (!isAlive()) return;
         magick = Math.max(0, magick + amount);
@@ -259,16 +261,19 @@ public class Player implements Combatant{
         }
     }
 
+    /** Adds attack by {@code amount} */
     public void bonusAttack(int amount) {
         if (!isAlive()) return;
         attack = Math.max(0, attack + amount);
     }
 
+    /** Adds defense by {@code amount} */
     public void bonusDefense(int amount) {
         if (!isAlive()) return;
         defense = Math.max(0, defense + amount);
     }
 
+    /** Adds initiative by {@code amount} */
     public void bonusInitiative (int amount) {
         if (!isAlive()) return;
         initiative = Math.max(0, initiative + amount);
