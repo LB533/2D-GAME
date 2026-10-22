@@ -118,7 +118,7 @@ public class EventScreen implements Screen {
         closed = true;
         if (!player.isAlive()) {
             if (onClose != null) onClose.run();
-            game.setScreen(new GameOverScreen(game));
+            game.setScreen(new GameOverScreen(game, player));
         } else {
             game.setScreen(previous);
         }

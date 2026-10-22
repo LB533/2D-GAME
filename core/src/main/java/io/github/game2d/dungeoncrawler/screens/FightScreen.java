@@ -690,7 +690,7 @@ public class FightScreen extends ScreenAdapter {
             if (onWin != null) onWin.run();
             game.setScreen(previous);
         } else {
-            game.setScreen(new GameOverScreen(game));
+            game.setScreen(new GameOverScreen(game, player));
         }
         dispose();
     }

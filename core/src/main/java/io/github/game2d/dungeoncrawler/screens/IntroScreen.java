@@ -100,7 +100,7 @@ public class IntroScreen implements Screen {
 
         String lore =
             "Centuries ago, long before the kingdom of man, " +
-                "there were burrows...";
+                "there were burrows...along with the dungeon of XorXorath. Your goal is to defeat the evil within and become the true hero of this age !";
 
         layout.setText(
             font,
