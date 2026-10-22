@@ -1,0 +1,14 @@
+io.github.game2d.dungeoncrawler
+io.github.game2d.dungeoncrawler.entities
+io.github.game2d.dungeoncrawler.entities.Classes
+io.github.game2d.dungeoncrawler.entities.Enemies
+io.github.game2d.dungeoncrawler.events
+io.github.game2d.dungeoncrawler.events.choices
+io.github.game2d.dungeoncrawler.events.effects
+io.github.game2d.dungeoncrawler.events.outcome
+io.github.game2d.dungeoncrawler.events.requirement
+io.github.game2d.dungeoncrawler.inventory
+io.github.game2d.dungeoncrawler.items
+io.github.game2d.dungeoncrawler.lwjgl3
+io.github.game2d.dungeoncrawler.screens
+io.github.game2d.dungeoncrawler.skills
