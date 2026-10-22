@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="74">
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="75">
  <tileset firstgid="1" source="../tilesets/ice_map_960x544.tsx"/>
  <tileset firstgid="511" name="tileset_collision" tilewidth="32" tileheight="32" tilecount="1" columns="1">
   <image source="../tilesets/tileset_collision.png" width="32" height="32"/>
@@ -72,7 +72,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,512,0,0,0,0,
-0,0,0,0,512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,521,522,523,524,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,512,0,0,0,0,0,0,0,525,526,527,528,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,529,530,531,532,0,0,0,0,
@@ -106,12 +106,6 @@
    </properties>
   </object>
   <object id="63" name="ice_chest" x="447.75" y="159.5" width="31.25" height="33.5">
-   <properties>
-    <property name="random" value="ice_chest"/>
-    <property name="type" value="random"/>
-   </properties>
-  </object>
-  <object id="64" name="ice_chest" x="127.708" y="96.5833" width="31.25" height="33.5">
    <properties>
     <property name="random" value="ice_chest"/>
     <property name="type" value="random"/>
@@ -163,6 +157,11 @@
    <properties>
     <property name="random" value="frozen_traveler"/>
     <property name="type" value="random"/>
+   </properties>
+  </object>
+  <object id="74" name="victory" x="115" y="78.5" width="64.5" height="121.5">
+   <properties>
+    <property name="type" value="victory"/>
    </properties>
   </object>
  </objectgroup>

@@ -272,6 +272,11 @@ public class GameScreen implements Screen {
                 dispose();
                 return;
             }
+
+            if ("victory".equals(type)) {
+                game.setScreen(new VictoryScreen(game, player));
+            }
+
         }
 
         lastEvent = touching;

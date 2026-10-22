@@ -3,6 +3,7 @@ package io.github.game2d.dungeoncrawler.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -25,10 +26,9 @@ public class MenuScreen extends ScreenAdapter {
 
     private static final String TITLE = "DUNGEON CRAWLER";
     private static final String SUBTITLE = "A turn-based descent";
-    private static final String[] OPTIONS = {"Start Game", "Quit", "Give Up"};
+    private static final String[] OPTIONS = {"Start Game", "Quit"};
     private static final int START = 0;
     private static final int QUIT = 1;
-    private static final int GIVE_UP = 2;
 
     private static final Color GOLD = new Color(0.95f, 0.78f, 0.30f, 1f);
     private static final Color TEXT = new Color(0.70f, 0.70f, 0.76f, 1f);
@@ -43,6 +43,7 @@ public class MenuScreen extends ScreenAdapter {
     private final BitmapFont subtitleFont;
     private final BitmapFont buttonFont;
     private final TextButton[] buttons = new TextButton[OPTIONS.length];
+    private Music bgMusic;
 
     private int selected = START;
     private int pending = -1;   // option chosen by a click or key, handled in render
@@ -52,6 +53,11 @@ public class MenuScreen extends ScreenAdapter {
 
         stage = new Stage(new ScreenViewport());
         shapes = new ShapeRenderer();
+
+        bgMusic = Gdx.audio.newMusic(Gdx.files.internal("audio/intro.mp3"));
+
+        bgMusic.setLooping(true); // Loops continuously while the screen runs
+        bgMusic.setVolume(0.5f);
 
         titleFont = new BitmapFont();
         titleFont.getData().setScale(3.5f);
@@ -122,6 +128,28 @@ public class MenuScreen extends ScreenAdapter {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+        bgMusic.play();
+    }
+
+    @Override
+    public void hide() {
+        {
+            bgMusic.stop();
+        }
+    }
+
+    @Override
+    public void pause() {
+        if (bgMusic.isPlaying()) {
+            bgMusic.pause();
+        }
+    }
+
+    @Override
+    public void resume() {
+        if (!bgMusic.isPlaying()) {
+            bgMusic.play();
+        }
     }
 
     @Override
@@ -136,9 +164,6 @@ public class MenuScreen extends ScreenAdapter {
                 dispose();                           // leaving for good: free resources
             } else if (choice == QUIT) {
                 Gdx.app.exit();
-            } else if (choice == GIVE_UP) {
-                game.setScreen(new GameOverScreen(game));
-                dispose();
             }
             return;                                  // do not draw after disposing
         }
@@ -180,6 +205,7 @@ public class MenuScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        bgMusic.dispose();
         stage.dispose();
         shapes.dispose();
         titleFont.dispose();
