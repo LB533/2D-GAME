@@ -10,30 +10,36 @@ Pixabay Content License (https://pixabay.com/service/license-summary/).
    Author: dragon-studio
    Pixabay track id: 515271
    Source: https://pixabay.com/music/
-   File:   assets/audio/heavy_blizzard_wind_gust.mp3
+   File:   assets/audio/floor.mp3
    Used in: (e.g. ice map ambience)
 
 2. "Sirens Song Ambience"
    Author: helamangile
    Pixabay track id: 270426
    Source: https://pixabay.com/music/
-   File:   assets/audio/sirens_song_ambience.mp3
+   File:   assets/audio/floor2.mp3
    Used in: (e.g. Medusa battle / snake map)
 
 3. "Ancient Temple Horror Ambience Dark Catacombs Atmosphere"
    Author: coghezzi
    Pixabay track id: 539976
    Source: https://pixabay.com/music/
-   File:   assets/audio/ancient_temple_horror_ambience.mp3
+   File:   assets/audio/floor.mp3
    Used in: (e.g. dungeon exploration)
 
 4. "Dark Ritual"
    Author: alexgrohl
    Pixabay track id: 552500
    Source: https://pixabay.com/music/
-   File:   assets/audio/dark_ritual.mp3
+   File:   assets/audio/intro.mp3
    Used in: (e.g. intro / menu)
 
+4. "Action Hybrid Cinematic"
+   Author: AleXZavesa
+   Pixabay track id: 563489
+   Source: https://pixabay.com/music/
+   File:   assets/audio/battle.mp3
+   Used in: (e.g. intro / menu)
 
 Other
 -----

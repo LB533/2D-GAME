@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="48">
+<map version="1.10" tiledversion="1.12.2-2-geb83ddb9" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="49">
  <tileset firstgid="1" source="../tilesets/Planche de sprites pixel art de donjon.tsx"/>
  <tileset firstgid="1505" source="../tilesets/dungeon_couloirs_preview.tsx"/>
  <tileset firstgid="3041" source="../tilesets/dungeon_tileset(1).tsx"/>
@@ -261,7 +261,7 @@
     <property name="type" value="battle"/>
    </properties>
   </object>
-  <object id="46" name="battle medusa_boss" x="713.5" y="409.167" width="61" height="59">
+  <object id="46" name="battle medusa_boss" x="708.5" y="386.167" width="96" height="107">
    <properties>
     <property name="battle" value="medusa_boss"/>
     <property name="type" value="battle"/>
@@ -271,6 +271,12 @@
    <properties>
     <property name="battle" value="swamp_frogs"/>
     <property name="type" value="battle"/>
+   </properties>
+  </object>
+  <object id="48" name="poison_dart_trap" x="188" y="203.5" width="40" height="51" rotation="30">
+   <properties>
+    <property name="random" value="poison_dart_trap"/>
+    <property name="type" value="random"/>
    </properties>
   </object>
  </objectgroup>

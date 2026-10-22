@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -76,6 +77,7 @@ public class FightScreen extends ScreenAdapter {
     private final Item itemReward;
     private final Runnable onWin;
     private final Battle battle;
+    private Music battleMusic;
 
     private final OrthographicCamera camera = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, camera);
@@ -121,6 +123,11 @@ public class FightScreen extends ScreenAdapter {
         this.itemReward = itemReward;
         this.onWin = onWin;
         this.battle = new Battle(player, enemies);
+
+        battleMusic = Gdx.audio.newMusic(Gdx.files.internal("audio/battle.mp3"));
+
+        battleMusic.setLooping(true); // Loops continuously while the screen runs
+        battleMusic.setVolume(0.5f);
 
         int n = enemies.size();
         float gap = n > 1 ? Math.min(ENEMY_MAX_GAP, (VW - 120f - n * ENEMY_W) / (n - 1)) : 0f;
@@ -698,6 +705,28 @@ public class FightScreen extends ScreenAdapter {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(null);
+        battleMusic.play();
+    }
+
+    @Override
+    public void hide() {
+        {
+            battleMusic.stop();
+        }
+    }
+
+    @Override
+    public void pause() {
+        if (battleMusic.isPlaying()) {
+            battleMusic.pause();
+        }
+    }
+
+    @Override
+    public void resume() {
+        if (!battleMusic.isPlaying()) {
+            battleMusic.play();
+        }
     }
 
     @Override
@@ -708,6 +737,7 @@ public class FightScreen extends ScreenAdapter {
     @Override
     public void dispose() {
         for (Texture t : enemyTextures.values()) t.dispose();
+        battleMusic.dispose();
         CombatTexture.dispose();
         shapes.dispose();
         batch.dispose();
