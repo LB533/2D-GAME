@@ -1,7 +1,5 @@
 # Dungeon Crawler – Game Design Document
 
-*Updated 2026-10-23. Replaces the earlier .odt version.*
-
 ## Vision
 
 A 2D top-down, turn-based dungeon crawler for desktop: one hero explores Tiled maps, makes choices in events and fights groups of enemies. The player picks a class at the start, then descends floor by floor.
@@ -14,8 +12,8 @@ A 2D top-down, turn-based dungeon crawler for desktop: one hero explores Tiled m
 | Tech | Java (Java 8 language level, builds on JDK 17), libGDX, Tiled `.tmx` maps, Gradle |
 | Java package | `io.github.game2d.dungeoncrawler` |
 | Modules | `core` (game and rules), `lwjgl3` (desktop launcher) |
-| Design pillars | *To define: 3 to 5 short statements about what the game must always feel like* |
-| Target length of a run | *To define* |
+| Design pillars | Exploration, combat and loot |
+| Target length of a run | 30 minutes |
 
 ## Core gameplay loop
 
@@ -35,13 +33,11 @@ The hero is one of five classes: Tank, Mage, Thief, Priest or Assassin. A new he
 
 | Class | Role | HP | Attack | Defense | Initiative | Magick | Skill |
 |---|---|---|---|---|---|---|---|
-| Tank | Survives damage more easily | 24 | 5 | 4 | 4 | 6 | Sweep (damages all enemies) |
-| Mage | Area damage | 12 | 2 | 2 | 2 | 10 | Fireball (damages all enemies) |
-| Thief | Loot and traps | 12 | 4 | 3 | 8 | 3 | No combat skill, can use more chests and traps |
-| Priest | Heals and buffs | 20 | 3 | 3 | 3 | 6 | Regeneration (heals self) |
-| Assassin | Damage dealer | 12 | 5 | 2 | 6 | 6 | Backstab (single target) |
-
-Change since the first version: hit points are halved compared to the first draft, so fights are shorter and events that cost health hurt more.
+| Tank | Survives damage more easily | 48 | 5 | 4 | 4 | 6 | Sweep (damages all enemies) |
+| Mage | Area damage | 24 | 2 | 2 | 2 | 10 | Fireball (damages all enemies) |
+| Thief | Loot and traps | 24 | 4 | 3 | 8 | 3 | No combat skill, can use more chests and traps |
+| Priest | Heals and buffs | 40 | 3 | 3 | 3 | 6 | Regeneration (heals self) |
+| Assassin | Damage dealer | 24 | 5 | 2 | 6 | 6 | Backstab (single target) |
 
 ### Skills
 
@@ -125,14 +121,7 @@ stateDiagram-v2
 | Ice Wyrm | 24 | 8 | 2 | 6 | Ice caves, boss |
 | Demon | 18 | 8 | 2 | 5 | Boss |
 
-*The zone column is a suggestion from the themes of the sprites and events; adjust it to your maps.*
-
 Enemies are built fresh for every fight (`EnemyMaker`), so a rematch never reuses a dead enemy. Sprites are named after the enemy (`ice_golem.png`, `ice_wyrm.png`, `yeti.png`) and drawn in the Medusa art style: front facing, white and blue tones.
-
-### Balance notes
-
-- With hit points halved and defense at 2 to 5, early enemies with attack 4 to 6 hit hard; the Mage (defense 2, 12 HP) is the first class that will feel it.
-- Equipment is the main lever: armor adds 2 to 6 defense, which turns many enemy hits into the minimum of 1.
 
 ## Events
 
@@ -220,12 +209,6 @@ Every item has a name and a description. Items are created by static factory met
 
 Opened with `I` and closed with `ESC` or `I`. It shows the hero's stats and gold, the bag, and the equipment slots; a state enum decides what each key does (browse, equip, use). It resizes with the window.
 
-### Planned
-
-- ☐ Effect of poison (currently only a potion type)
-- ☐ What keys, rope and torch unlock on maps
-- ☐ Item rewards on more battle definitions
-
 ## Screens and UI flow
 
 ```mermaid
@@ -293,12 +276,11 @@ Art is loaded from PNG files by name, so adding art means dropping a correctly n
 | Asset | Path | Notes |
 |---|---|---|
 | Hero on the map | `sprites/<class>_still.png` | Class name in lowercase, drawn at 32 by 40 pixels. White square if missing |
-| Hero walk animation | `sprites/<class>/walk_<n>.png` | Planned: numbered frames, played while moving |
 | Fight background | `sprites/dungeon_combat_bg.png` | Drawn behind the enemies |
 | Enemy sprite | `sprites/enemies/<enemy_name>.png` | Lowercase with underscores (`ice_golem.png`). Rectangle if missing |
 
 - **Screen sizes:** map view 640 by 360, menus and inventory 960 by 540, all scaled with a `FitViewport`.
-- **Art style:** front-facing enemy portraits in pixel art with a dark outline and bevelled shading (Medusa, Yeti, Ice Wyrm and Ice Golem share it). *To define: palette, tile size and sprite size.*
+- **Art style:** front-facing enemy portraits in pixel art with a dark outline and bevelled shading (Medusa, Yeti, Ice Wyrm and Ice Golem share it).
 
 ### Audio
 
@@ -306,15 +288,13 @@ All music is in MP3 format, in the assets folder.
 
 | File | Used for |
 |---|---|
-| `intro.mp3` | Intro video and menu |
+| `intro.mp3` | Menu |
 | `floor.mp3` | Exploration, first floor |
 | `floor2.mp3` | Exploration, second floor |
 | `floor3.mp3` | Exploration, third floor |
 | `battle.mp3` | Fight screen |
 
-- **Intro video:** a 30 second intro (`dungeon_intro.mp4`) made from the menu music and the sprites.
 - **Free music:** tracks from Pixabay must be credited in the game credits.
-- *To define: sound effects for hits, events and menus.*
 
 ## Quality, build and delivery
 

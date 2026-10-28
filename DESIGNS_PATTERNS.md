@@ -1,7 +1,5 @@
 # Design Patterns in the Dungeon Crawler — Expanded Guide
 
-> Expanded from the supplied project note. The class names and behaviours below follow that note. Code snippets are illustrative Java 8 sketches, not verified drop-in replacements for the project source.
-
 ## 1. Big picture
 
 The game uses design patterns to keep three concerns separate:
@@ -58,7 +56,7 @@ flowchart TD
 
 ### 3.1 Static factory methods
 
-The note describes `All_Items` as a non-instantiable utility class with one method per item. Each call should return a **new object**. This matters because two identical-looking drops must still be separate objects in the inventory.
+The project describes `All_Items` as a non-instantiable utility class with one method per item. Each call should return a **new object**. This matters because two identical-looking drops must still be separate objects in the inventory.
 
 ```java
 public final class All_Items {
@@ -113,8 +111,6 @@ classDiagram
     BattleDefinition --> ItemMaker : stores
 ```
 
-Illustrative Java 8 usage:
-
 ```java
 ItemMaker rewardMaker = All_Items::chainmail;
 EnemyMaker enemyMaker = maker(Goblin::applyStats);
@@ -124,7 +120,7 @@ EnemyMaker enemyMaker = maker(Goblin::applyStats);
 
 ### 3.3 Registry
 
-A registry maps stable identifiers to definitions. In the supplied design, `All_Events` and `All_Battles` populate maps through `register()` and reject duplicate ids and unknown lookups.
+A registry maps stable identifiers to definitions. In the project, `All_Events` and `All_Battles` populate maps through `register()` and reject duplicate ids and unknown lookups.
 
 ```mermaid
 flowchart LR
@@ -230,7 +226,7 @@ classDiagram
     Item <|-- Torch
 ```
 
-The note also describes derived stats: `getAttack()` and `getDefense()` calculate base stats plus equipment bonuses. Equipment should not overwrite the base stat, or unequipping can fail to restore the original value.
+The project also describes derived stats: `getAttack()` and `getDefense()` calculate base stats plus equipment bonuses. Equipment should not overwrite the base stat, or unequipping can fail to restore the original value.
 
 ```text
 attack  = baseAttack  + equippedWeapon.attackBonus
@@ -313,8 +309,6 @@ stateDiagram-v2
     Lost --> [*]
 ```
 
-Treat this as a conceptual battle state chart; the exact transitions should be checked against the implementation. Explicit state transitions are easier to test than scattered boolean checks.
-
 ### 5.3 Callback
 
 `FightScreen` receives `Runnable onWin`; `EventScreen` receives `Runnable onClose`. The caller supplies the follow-up behaviour. The screen reports that it is done without needing to know the wider progression rules.
@@ -367,13 +361,13 @@ flowchart TB
     F --> B
 ```
 
-The project note says the Tiled `events` layer contains rectangles with a `type` such as `battle`, `random`, or `exit`, plus properties such as `battle`, `random`, `map`, and `spawn`. The game reads those properties and resolves ids through the relevant catalog.
+The project says the Tiled `events` layer contains rectangles with a `type` such as `battle`, `random`, or `exit`, plus properties such as `battle`, `random`, `map`, and `spawn`. The game reads those properties and resolves ids through the relevant catalog.
 
 This is **data-driven design**: map and catalog data select behaviours already implemented in code. It does not mean arbitrary new mechanics can be created from map data alone; genuinely new mechanics still need code support.
 
 ### Screen loop and safe switching
 
-Each screen's `render(delta)` performs the per-frame work. The note describes deferring a screen switch with a `leaving` flag until the end of the frame, so a screen's resources are not disposed while it is still drawing.
+Each screen's `render(delta)` performs the per-frame work. The project describes deferring a screen switch with a `leaving` flag until the end of the frame, so a screen's resources are not disposed while it is still drawing.
 
 ```mermaid
 flowchart LR
@@ -388,12 +382,12 @@ flowchart LR
 
 ## 7. Testing patterns
 
-The project note identifies these practices:
+The project follows these practices:
 
 1. **Arrange–Act–Assert:** build test data, perform one action, assert the result.
 2. **Test data builders:** helpers such as `player(...)` and `enemy(...)` keep tests readable.
 3. **Hand-made test doubles:** interfaces such as `Effect` and `Requirement` allow small test implementations without a mocking library.
-4. **Coverage gate:** JaCoCo checks line coverage in logic packages, with a stated threshold of 80%; the note reports a prior result of 87%.
+4. **Coverage gate:** JaCoCo checks line coverage in logic packages, with a stated threshold of 80%; the last report showed 87%.
 5. **Build repeatability:** Gradle, a multi-stage Docker build, and GitHub Actions standardize build/test/release steps.
 
 Example test shape:
@@ -407,29 +401,3 @@ void factoryReturnsDistinctItems() {
     assertNotSame(first, second);
 }
 ```
-
-Coverage is a signal, not proof of correctness. Prefer tests of important behaviour and edge cases over chasing the percentage alone.
-
-## 8. Improvement opportunities called out in the original note
-
-These are reported by the supplied document, not independently verified against source code:
-
-1. **Item-gated choices may not lock correctly.** `HasItem` reportedly overrides `itemTest`, while `Choice.isAvailable` calls `playerTest`. Check that availability tests the player's bag and equipment slots. Add tests for item present, item absent, and item equipped.
-2. **`Battle.playerSkill` switches on `skillType`.** Consider moving skill-specific behaviour into a skill strategy so adding a skill does not require editing `Battle`.
-3. **Null requirement.** Replace “no requirement” represented by `null` with a shared `Requirement.NONE` implementation (Null Object pattern), if it simplifies call sites.
-4. **Global static catalogs.** Fine for a small fixed game, but an injectable catalog makes custom content and isolated tests easier.
-5. **Naming conventions.** Names such as `skill`, `allSkills`, `hasItem`, `PlayersetStats`, and `EnemysetStats` could be made more conventional (`Skill`, `AllSkills`, `HasItem`, `setStats`) to improve readability and IDE/Javadoc support.
-
-## 9. A practical decision guide
-
-- Need a **new object every time**? Use a factory method or maker.
-- Need to **find content by id**? Use a registry with duplicate/unknown-id checks.
-- Need to **swap a rule or effect**? Use Strategy/Command-style interfaces.
-- Need to **hide multi-step bookkeeping**? Add a facade method.
-- Need input to depend on **the current phase**? Make the state and transitions explicit.
-- Need screens to return a result without owning progression logic? Use a callback.
-- Need content designers to configure existing mechanics? Put the configuration in data and validate it.
-
-## 10. Visual companion
-
-A generated overview poster accompanies this guide. Treat the poster as a high-level visual summary; use the Mermaid diagrams above as the more precise, editable schemas.
